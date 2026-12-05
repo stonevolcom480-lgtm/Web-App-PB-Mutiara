@@ -1,0 +1,19 @@
+{
+  "name": "web-app-pb-mutiara",
+  "version": "1.0.0",
+  "description": "Aplikasi Internal PB. Mutiara",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'No build step required for static site'",
+    "preview": "npx serve ."
+  },
+  "keywords": [
+    "shuttlekas",
+    "pb-mutiara"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/analytics": "^1.6.1"
+  }
+}
