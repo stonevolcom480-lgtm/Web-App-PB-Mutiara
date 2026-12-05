@@ -128,6 +128,10 @@ td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-
 <div id="toast"></div>
 
 <script type="module">
+// Initialize Vercel Analytics
+import { inject } from 'https://cdn.jsdelivr.net/npm/@vercel/analytics@1/dist/index.mjs';
+inject();
+
 // KONFIGURASI APLIKASI
 const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
 
