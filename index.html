@@ -1,357 +1,1006 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ShuttleKas — PB. Mutiara</title>
-<meta name="theme-color" content="#2563eb">
-<link rel="manifest" href='data:application/manifest+json,{"name":"ShuttleKas PB. Mutiara","short_name":"ShuttleKas","start_url":".","display":"standalone","background_color":"%23ffffff","theme_color":"%23059669","icons":[{"src":"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='teal'/><text x='50' y='64' font-size='42' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>SK</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--p:#2563eb;--p-h:#1d4ed8;--p-soft:#eff6ff;--r:#dc2626;--r-soft:#fef2f2;--g:#d97706;--g-soft:#fffbeb;--ink:#111827;--mut:#6b7280;--line:#e5e7eb;--bg:#f6f7f9;--card:#ffffff}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;font-size:14px;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
-#app{position:fixed;inset:0;overflow:auto;background:var(--bg)}
-.glass{background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(17,24,39,.04);border-radius:10px}
-.brand .b1{font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.2}
-.brand .b2{font-size:12px;font-weight:500;color:var(--mut);line-height:1.2}
-h2{margin:0 0 16px;font-size:20px;font-weight:700;letter-spacing:-.02em}
-h3{margin:0 0 10px;font-size:15px;font-weight:600;letter-spacing:-.01em}
-label{display:block;font-size:12.5px;font-weight:500;color:var(--mut);margin:8px 0 4px}
-input,select{width:100%;padding:8px 11px;border:1px solid #d1d5db;border-radius:8px;font:inherit;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
-button{font:inherit}
-.btn{background:var(--p);color:#fff;border:1px solid transparent;border-radius:8px;padding:8px 14px;font-weight:600;font-size:13.5px;cursor:pointer;transition:background .15s}
-.btn:hover{background:var(--p-h)}
-.btn.ghost{background:#fff;color:var(--ink);border-color:#d1d5db}
-.btn.ghost:hover{background:#f9fafb;border-color:#9ca3af}
-.btn.danger{background:#fff;color:#b91c1c;border-color:#fecaca}
-.btn.danger:hover{background:#fef2f2}
-.btn.full{width:100%;margin-top:14px}
-.link{background:none;border:0;color:var(--p);cursor:pointer;padding:4px;font-weight:600;font-size:13.5px}
-.link:hover{color:var(--p-h);text-decoration:underline}
-.muted{color:var(--mut);font-size:13px}
-.err{color:#b91c1c;font-size:13.5px}
-.badge{display:inline-flex;align-items:center;gap:6px;background:var(--g-soft);color:#92400e;border:1px solid #fde68a;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:500;margin:0 0 12px}
-.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600}
-.pill.ok{background:var(--p-soft);color:var(--p-h)}
-.pill.warn{background:var(--g-soft);color:#92400e}
-.pill.due{background:var(--r-soft);color:var(--r)}
-.card{padding:16px;margin:12px 0}
-.kpi{padding:14px 16px;margin:0}
-.kpi small{color:var(--mut);font-size:12.5px;font-weight:500}
-.kpi b{display:block;font-size:19px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
-.prow:last-child{border-bottom:0;padding-bottom:0}
-.prow b,.ctr b,table{font-variant-numeric:tabular-nums}
-.prow small{display:block;color:var(--mut);font-size:12.5px}
-.item{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;cursor:pointer;margin:8px 0;padding:14px 16px;transition:border-color .15s,background .15s}
-.item:hover{border-color:#cbd5e1;background:#fafafa}
-.item span{color:var(--mut);font-size:13px}
-.seg{display:inline-flex;background:#f3f4f6;border-radius:8px;padding:3px;margin:8px 0;gap:2px}
-.seg button{border:0;background:transparent;padding:7px 12px;border-radius:6px;cursor:pointer;color:var(--mut);font-weight:600;font-size:13px;transition:background .15s,color .15s}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
-.tag{background:#e0f2fe;color:#0369a1;border-radius:5px;padding:2px 6px;font-size:11px;font-weight:600;margin-left:6px}
-.ctr{display:flex;align-items:center;gap:8px}
-.ctr button{width:32px;height:32px;border-radius:8px;border:1px solid #d1d5db;background:#fff;font-size:16px;cursor:pointer;transition:background .15s}
-.ctr button:hover{background:#f3f4f6}
-.proof{max-width:220px;border-radius:8px;border:1px solid var(--line);margin-top:6px}
-.empty{color:var(--mut);text-align:center;padding:24px;font-size:13.5px}
-.in{color:var(--p-h);font-weight:600}
-.out{color:var(--r);font-weight:600}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th{font-weight:600;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
-td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-.login{min-height:100%;display:grid;place-items:center;padding:20px}
-.login-card{width:min(380px,100%);padding:24px}
-.login-card .brand{margin-bottom:14px;text-align:center;display:flex;flex-direction:column;align-items:center}
-.login-logo{width:44px;height:44px;border-radius:12px;background:var(--p-soft);color:var(--p-h);border:1px solid #bfdbfe;display:grid;place-items:center;margin-bottom:10px}
-.login-logo svg{width:22px;height:22px}
-.login-card .seg{display:flex}
-.login-card .seg button{flex:1}
-.page{padding:20px;max-width:1040px}
-.top{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;position:sticky;top:0;z-index:5;background:var(--card);border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
-.who{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mut)}
-.nav{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--mut);font-weight:500;font-size:13.5px;width:100%;text-align:left;transition:background .15s,color .15s}
-.nav:hover{background:#f3f4f6;color:var(--ink)}
-.nav.on{background:var(--p-soft);color:var(--p-h);font-weight:600}
-.nav svg{width:17px;height:17px;flex-shrink:0}
-.side{display:none}
-.bottom{display:flex;justify-content:space-around;position:fixed;left:0;right:0;bottom:0;padding:6px 4px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card);z-index:20}
-.bottom .nav{flex:1;flex-direction:column;gap:3px;font-size:11px;padding:6px 2px;justify-content:center;text-align:center}
-.bottom .nav svg{width:18px;height:18px}
-.main{padding-bottom:84px}
-#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%) translateY(-150%);background:var(--ink);color:#fff;padding:9px 15px;border-radius:8px;transition:.25s;z-index:50;font-size:13.5px;font-weight:500;max-width:90vw;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.15)}
-#toast.show{transform:translateX(-50%) translateY(0)}
-.dash-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.dash-head h2{margin:0}
-.kpi-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.kpi-ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex-shrink:0}
-.kpi-ic svg{width:16px;height:16px}
-.kpi-ic.b{background:var(--p-soft);color:var(--p)}
-.kpi-ic.r{background:var(--r-soft);color:var(--r)}
-.kpi-ic.g{background:var(--g-soft);color:var(--g)}
-.kpi-sub{margin-top:6px;font-size:12px;color:var(--mut)}
-.pbar{height:5px;border-radius:999px;background:#e5e7eb;margin-top:8px;overflow:hidden}
-.pbar span{display:block;height:100%;background:var(--p);border-radius:999px}
-.dgrid2,.dgrid3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
-.dgrid2 .card,.dgrid3 .card{margin:0}
-.chart-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.chart-head h3{margin:0}
-.legend{display:flex;gap:12px;font-size:12px;color:var(--mut)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:999px;margin-right:5px}
-.donut-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0}
-@media (min-width:900px){
-  .dgrid2{grid-template-columns:1.65fr 1fr}
-  .dgrid3{grid-template-columns:1.1fr 1fr}
-}
-@media (min-width:900px){
-  .side{display:flex;flex-direction:column;gap:4px;position:fixed;left:0;top:0;bottom:0;width:228px;padding:20px 14px;z-index:10;background:var(--card);border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none}
-  .side .brand{padding:0 8px 16px;margin-bottom:8px;border-bottom:1px solid var(--line)}
-  .main{margin-left:228px;padding-bottom:24px}
-  .bottom{display:none}
-  .top .brand{display:none}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>ShuttleKas — PB. Mutiara</title>
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest"
+    href='data:application/manifest+json,{"name":"ShuttleKas PB. Mutiara","short_name":"ShuttleKas","start_url":".","display":"standalone","background_color":"%23ffffff","theme_color":"%23059669","icons":[{"src":"data:image/svg+xml,<svg xmlns='
+    http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <rect width='100' height='100' rx='22' fill='teal' /><text x='50' y='64' font-size='42' font-family='sans-serif'
+    font-weight='bold' text-anchor='middle' fill='white'>SK</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --p: #2563eb;
+      --p-h: #1d4ed8;
+      --p-soft: #eff6ff;
+      --r: #dc2626;
+      --r-soft: #fef2f2;
+      --g: #d97706;
+      --g-soft: #fffbeb;
+      --ink: #111827;
+      --mut: #6b7280;
+      --line: #e5e7eb;
+      --bg: #f6f7f9;
+      --card: #ffffff
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased
+    }
+
+    #app {
+      position: fixed;
+      inset: 0;
+      overflow: auto;
+      background: var(--bg)
+    }
+
+    .glass {
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 2px rgba(17, 24, 39, .04);
+      border-radius: 10px
+    }
+
+    .brand .b1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      color: var(--ink);
+      line-height: 1.2
+    }
+
+    .brand .b2 {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--mut);
+      line-height: 1.2
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -.02em
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -.01em
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--mut);
+      margin: 8px 0 4px
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font: inherit;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color .15s, box-shadow .15s
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--p);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .12)
+    }
+
+    button {
+      font: inherit
+    }
+
+    .btn {
+      background: var(--p);
+      color: #fff;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background .15s
+    }
+
+    .btn:hover {
+      background: var(--p-h)
+    }
+
+    .btn.ghost {
+      background: #fff;
+      color: var(--ink);
+      border-color: #d1d5db
+    }
+
+    .btn.ghost:hover {
+      background: #f9fafb;
+      border-color: #9ca3af
+    }
+
+    .btn.danger {
+      background: #fff;
+      color: #b91c1c;
+      border-color: #fecaca
+    }
+
+    .btn.danger:hover {
+      background: #fef2f2
+    }
+
+    .btn.full {
+      width: 100%;
+      margin-top: 14px
+    }
+
+    .link {
+      background: none;
+      border: 0;
+      color: var(--p);
+      cursor: pointer;
+      padding: 4px;
+      font-weight: 600;
+      font-size: 13.5px
+    }
+
+    .link:hover {
+      color: var(--p-h);
+      text-decoration: underline
+    }
+
+    .muted {
+      color: var(--mut);
+      font-size: 13px
+    }
+
+    .err {
+      color: #b91c1c;
+      font-size: 13.5px
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--g-soft);
+      color: #92400e;
+      border: 1px solid #fde68a;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      margin: 0 0 12px
+    }
+
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+      font-weight: 600
+    }
+
+    .pill.ok {
+      background: var(--p-soft);
+      color: var(--p-h)
+    }
+
+    .pill.warn {
+      background: var(--g-soft);
+      color: #92400e
+    }
+
+    .pill.due {
+      background: var(--r-soft);
+      color: var(--r)
+    }
+
+    .card {
+      padding: 16px;
+      margin: 12px 0
+    }
+
+    .kpi {
+      padding: 14px 16px;
+      margin: 0
+    }
+
+    .kpi small {
+      color: var(--mut);
+      font-size: 12.5px;
+      font-weight: 500
+    }
+
+    .kpi b {
+      display: block;
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.01em
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px
+    }
+
+    .fgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    .prow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .prow:last-child {
+      border-bottom: 0;
+      padding-bottom: 0
+    }
+
+    .prow b,
+    .ctr b,
+    table {
+      font-variant-numeric: tabular-nums
+    }
+
+    .prow small {
+      display: block;
+      color: var(--mut);
+      font-size: 12.5px
+    }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      margin: 8px 0;
+      padding: 14px 16px;
+      transition: border-color .15s, background .15s
+    }
+
+    .item:hover {
+      border-color: #cbd5e1;
+      background: #fafafa
+    }
+
+    .item span {
+      color: var(--mut);
+      font-size: 13px
+    }
+
+    .seg {
+      display: inline-flex;
+      background: #f3f4f6;
+      border-radius: 8px;
+      padding: 3px;
+      margin: 8px 0;
+      gap: 2px
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--mut);
+      font-weight: 600;
+      font-size: 13px;
+      transition: background .15s, color .15s
+    }
+
+    .seg button.on {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .06)
+    }
+
+    .tag {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 6px
+    }
+
+    .ctr {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .ctr button {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background .15s
+    }
+
+    .ctr button:hover {
+      background: #f3f4f6
+    }
+
+    .proof {
+      max-width: 220px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      margin-top: 6px
+    }
+
+    .empty {
+      color: var(--mut);
+      text-align: center;
+      padding: 24px;
+      font-size: 13.5px
+    }
+
+    .in {
+      color: var(--p-h);
+      font-weight: 600
+    }
+
+    .out {
+      color: var(--r);
+      font-weight: 600
+    }
+
+    .tablewrap {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--mut);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .03em
+    }
+
+    td,
+    th {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap
+    }
+
+    .login {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 20px
+    }
+
+    .login-card {
+      width: min(380px, 100%);
+      padding: 24px
+    }
+
+    .login-card .brand {
+      margin-bottom: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center
+    }
+
+    .login-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--p-soft);
+      color: var(--p-h);
+      border: 1px solid #bfdbfe;
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px
+    }
+
+    .login-logo svg {
+      width: 22px;
+      height: 22px
+    }
+
+    .login-card .seg {
+      display: flex
+    }
+
+    .login-card .seg button {
+      flex: 1
+    }
+
+    .page {
+      padding: 20px;
+      max-width: 1040px
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--card);
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      box-shadow: none
+    }
+
+    .who {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--mut)
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 0;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--mut);
+      font-weight: 500;
+      font-size: 13.5px;
+      width: 100%;
+      text-align: left;
+      transition: background .15s, color .15s
+    }
+
+    .nav:hover {
+      background: #f3f4f6;
+      color: var(--ink)
+    }
+
+    .nav.on {
+      background: var(--p-soft);
+      color: var(--p-h);
+      font-weight: 600
+    }
+
+    .nav svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0
+    }
+
+    .side {
+      display: none
+    }
+
+    .bottom {
+      display: flex;
+      justify-content: space-around;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 6px 4px;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      background: var(--card);
+      z-index: 20
+    }
+
+    .bottom .nav {
+      flex: 1;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      padding: 6px 2px;
+      justify-content: center;
+      text-align: center
+    }
+
+    .bottom .nav svg {
+      width: 18px;
+      height: 18px
+    }
+
+    .main {
+      padding-bottom: 84px
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      top: 16px;
+      transform: translateX(-50%) translateY(-150%);
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 8px;
+      transition: .25s;
+      z-index: 50;
+      font-size: 13.5px;
+      font-weight: 500;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .15)
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0)
+    }
+
+    .dash-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px
+    }
+
+    .dash-head h2 {
+      margin: 0
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px
+    }
+
+    .kpi-ic {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0
+    }
+
+    .kpi-ic svg {
+      width: 16px;
+      height: 16px
+    }
+
+    .kpi-ic.b {
+      background: var(--p-soft);
+      color: var(--p)
+    }
+
+    .kpi-ic.r {
+      background: var(--r-soft);
+      color: var(--r)
+    }
+
+    .kpi-ic.g {
+      background: var(--g-soft);
+      color: var(--g)
+    }
+
+    .kpi-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--mut)
+    }
+
+    .pbar {
+      height: 5px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      margin-top: 8px;
+      overflow: hidden
+    }
+
+    .pbar span {
+      display: block;
+      height: 100%;
+      background: var(--p);
+      border-radius: 999px
+    }
+
+    .dgrid2,
+    .dgrid3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px
+    }
+
+    .dgrid2 .card,
+    .dgrid3 .card {
+      margin: 0
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px
+    }
+
+    .chart-head h3 {
+      margin: 0
+    }
+
+    .legend {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--mut)
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      margin-right: 5px
+    }
+
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0
+    }
+
+    @media (min-width:900px) {
+      .dgrid2 {
+        grid-template-columns: 1.65fr 1fr
+      }
+
+      .dgrid3 {
+        grid-template-columns: 1.1fr 1fr
+      }
+    }
+
+    @media (min-width:900px) {
+      .side {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 228px;
+        padding: 20px 14px;
+        z-index: 10;
+        background: var(--card);
+        border: 0;
+        border-right: 1px solid var(--line);
+        border-radius: 0;
+        box-shadow: none
+      }
+
+      .side .brand {
+        padding: 0 8px 16px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid var(--line)
+      }
+
+      .main {
+        margin-left: 228px;
+        padding-bottom: 24px
+      }
+
+      .bottom {
+        display: none
+      }
+
+      .top .brand {
+        display: none
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div id="app"></div>
-<div id="toast"></div>
+  <div id="app"></div>
+  <div id="toast"></div>
 
-<script type="module">
-// KONFIGURASI APLIKASI
-const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
+  <script type="module">
+    // KONFIGURASI APLIKASI
+    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
 
-// PASTE FIREBASE CONFIG ANDA DI SINI
-const firebaseConfig = {
+    // PASTE FIREBASE CONFIG ANDA DI SINI
+    const firebaseConfig = {
   apiKey: "AIzaSyCrqCoZO83pLpjlK9el4eTZYfnAcHqlxFc",
   authDomain: "pb-mutiara.firebaseapp.com",
   projectId: "pb-mutiara",
   storageBucket: "pb-mutiara.firebasestorage.app",
   messagingSenderId: "910042384764",
   appId: "1:910042384764:web:e1adc0214a363ee8787cf9"
-};
-
-// ===== Konstanta & data preview =====
-const SLOP = 12;
-const CATS = { iuran_bulanan: 'Iuran Bulanan', uang_bola: 'Uang Bola', sewa_gor: 'Sewa GOR', beli_bola: 'Beli Bola', lainnya: 'Lainnya' };
-const PAY = [['belum_bayar', 'Belum Bayar'], ['menunggu_verifikasi', 'Menunggu Verifikasi'], ['lunas:tunai', 'Lunas Tunai'], ['lunas:transfer', 'Lunas Transfer'], ['lunas:qris', 'Lunas QRIS']];
-const IC = {
-  dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
-  dues: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>',
-  sess: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
-  mem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-  kas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-  set: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.12.04 0 .07.01.11.01H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'
-};
-const NAV_ADMIN = [['dash', IC.dash, 'Dashboard'], ['dues', IC.dues, 'Iuran'], ['sess', IC.sess, 'Sesi'], ['mem', IC.mem, 'Member'], ['kas', IC.kas, 'Stok & Kas'], ['set', IC.set, 'Pengaturan']];
-const NAV_MEMBER = [['home', IC.home, 'Beranda'], ['kas', IC.kas, 'Buku Kas']];
-
-const T = new Date().toLocaleDateString('sv-SE');
-const P = T.slice(0, 7);
-const DEMO = {
-  settings: [{ id: 'club', monthlyFee: 100000, cockPrice: 4000, bankInfo: 'BCA 1234567890 a.n. Bendahara PB. Mutiara' }],
-  admins: [{ id: 'demo-admin', name: 'Ketua PB', role: 'super_admin' }],
-  members: [
-    { id: 'm1', name: 'Budi Santoso', nick: 'Pak Budi', wa: '081200000001', type: 'tetap', status: 'aktif', username: 'budi' },
-    { id: 'm2', name: 'Dedi', nick: 'Dedi', wa: '081200000002', type: 'tamu', status: 'aktif', username: '' }
-  ],
-  member_logins: [],
-  dues: [{ id: `${P}_m1`, period: P, memberId: 'm1', amount: 100000, status: 'belum_bayar', method: '', proof: '' }],
-  sessions: [{ id: 's1', date: T, time: '19:00', location: 'GOR Mutiara', notes: 'Mabar rutin', physical: 0, status: 'berlangsung' }],
-  billings: [{ id: 's1_m1', sessionId: 's1', memberId: 'm1', cocks: 4, price: 4000, extra: 0, status: 'belum_bayar', method: '', proof: '' }],
-  shuttle_stock: [{ id: 'st1', date: T, type: 'beli_slop', qty: 12, price: 250000, brand: 'Yonex', sessionId: '', notes: '1 slop' }],
-  cashflow: [{ id: 'cf1', date: T, flow: 'keluar', category: 'sewa_gor', amount: 150000, desc: 'Sewa GOR (contoh)', ref: '' }]
-};
-
-// ===== Helper =====
-const $ = (s, r = document) => r.querySelector(s);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const rp = n => {
-  const v = Math.round(Number(n) || 0);
-  return (v < 0 ? '-Rp' : 'Rp') + Math.abs(v).toLocaleString('id-ID');
-};
-const today = () => new Date().toLocaleDateString('sv-SE');
-const period = () => today().slice(0, 7);
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
-const monthLabel = p => new Date(p + '-01T00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-const dateLabel = d => d ? new Date(d + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }) : '-';
-const shortDate = d => d ? new Date(d + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
-const byName = (a, b) => (a.name || '').localeCompare(b.name || '');
-const fld = (f, n) => f.elements.namedItem(n);
-const kpi = (l, v) => `<div class="card glass kpi"><small>${l}</small><b>${v}</b></div>`;
-const empty = (t = 'Belum ada data') => `<div class="empty">${t}</div>`;
-const isManual = r => !/^(due|bill)_/.test(r.id);
-function toast(m) {
-  const t = $('#toast');
-  t.textContent = m; t.classList.add('show');
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
-}
-async function copy(text) {
-  try { await navigator.clipboard.writeText(text); toast('Rekap tersalin ke clipboard'); }
-  catch { toast('Gagal menyalin di perangkat ini'); }
-}
-const friendlyErr = e => {
-  const m = e?.message || '';
-  if (String(e?.code || '').startsWith('auth/')) return 'Email/username atau password salah';
-  if (/permission/i.test(m) || e?.code === 'permission-denied') return 'Akses ditolak oleh aturan database';
-  return m || 'Terjadi kesalahan';
-};
-async function compress(file) {
-  return new Promise((res, rej) => {
-    const img = new Image();
-    img.onload = () => {
-      const s = Math.min(1, 900 / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(img.src);
-      res(c.toDataURL('image/jpeg', 0.6));
     };
-    img.onerror = () => rej(new Error('Gambar tidak bisa dibaca'));
-    img.src = URL.createObjectURL(file);
-  });
-}
 
-// ===== State =====
-const COLS = ['settings', 'admins', 'members', 'dues', 'sessions', 'billings', 'shuttle_stock', 'cashflow'];
-const S = { user: null, view: '', ltab: 'admin', flash: '', sid: null, dp: '', df: 'semua', mtab: 'tetap', exp: '', c: {} };
-COLS.forEach(k => S.c[k] = []);
-S.c.member_logins = [];
-if (IS_PREVIEW) S.c = JSON.parse(JSON.stringify(DEMO));
+    // ===== Konstanta & data preview =====
+    const SLOP = 12;
+    const CATS = { iuran_bulanan: 'Iuran Bulanan', uang_bola: 'Uang Bola', sewa_gor: 'Sewa GOR', beli_bola: 'Beli Bola', lainnya: 'Lainnya' };
+    const PAY = [['belum_bayar', 'Belum Bayar'], ['menunggu_verifikasi', 'Menunggu Verifikasi'], ['lunas:tunai', 'Lunas Tunai'], ['lunas:transfer', 'Lunas Transfer'], ['lunas:qris', 'Lunas QRIS']];
+    const IC = {
+      dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+      dues: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>',
+      sess: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+      mem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      kas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+      set: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.12.04 0 .07.01.11.01H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+      home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'
+    };
+    const NAV_ADMIN = [['dash', IC.dash, 'Dashboard'], ['dues', IC.dues, 'Iuran'], ['sess', IC.sess, 'Sesi'], ['mem', IC.mem, 'Member'], ['kas', IC.kas, 'Stok & Kas'], ['set', IC.set, 'Pengaturan']];
+    const NAV_MEMBER = [['home', IC.home, 'Beranda'], ['kas', IC.kas, 'Buku Kas']];
 
-// ===== Firebase (hanya produksi) =====
-let DB = null, AUTH = null, SEC_AUTH = null, FM = null, AM = null;
-if (!IS_PREVIEW) {
-  const [appM, authM, fsM] = await Promise.all([
-    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
-    import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
-  ]);
-  const app = appM.initializeApp(firebaseConfig);
-  const secApp = appM.initializeApp(firebaseConfig, 'sec');
-  AM = authM; FM = fsM;
-  AUTH = authM.getAuth(app);
-  SEC_AUTH = authM.getAuth(secApp);
-  DB = fsM.getFirestore(app);
-}
+    const T = new Date().toLocaleDateString('sv-SE');
+    const P = T.slice(0, 7);
+    const DEMO = {
+      settings: [{ id: 'club', monthlyFee: 100000, cockPrice: 4000, bankInfo: 'BCA 1234567890 a.n. Bendahara PB. Mutiara' }],
+      admins: [{ id: 'demo-admin', name: 'Ketua PB', role: 'super_admin' }],
+      members: [
+        { id: 'm1', name: 'Budi Santoso', nick: 'Pak Budi', wa: '081200000001', type: 'tetap', status: 'aktif', username: 'budi' },
+        { id: 'm2', name: 'Dedi', nick: 'Dedi', wa: '081200000002', type: 'tamu', status: 'aktif', username: '' }
+      ],
+      member_logins: [{ id: 'ml1', memberId: 'm1', username: 'budi', pass: 'demo123' }],
+      dues: [{ id: `${P}_m1`, period: P, memberId: 'm1', amount: 100000, status: 'belum_bayar', method: '', proof: '' }],
+      sessions: [{ id: 's1', date: T, time: '19:00', location: 'GOR Mutiara', notes: 'Mabar rutin', physical: 0, status: 'berlangsung' }],
+      billings: [{ id: 's1_m1', sessionId: 's1', memberId: 'm1', cocks: 4, price: 4000, extra: 0, status: 'belum_bayar', method: '', proof: '' }],
+      shuttle_stock: [{ id: 'st1', date: T, type: 'beli_slop', qty: 12, price: 250000, brand: 'Yonex', sessionId: '', notes: '1 slop' }],
+      cashflow: [{ id: 'cf1', date: T, flow: 'keluar', category: 'sewa_gor', amount: 150000, desc: 'Sewa GOR (contoh)', ref: '' }]
+    };
 
-// ===== Data layer: preview = memori, produksi = Firestore real-time =====
-const unsubs = [];
-function watch(col) {
-  unsubs.push(FM.onSnapshot(FM.collection(DB, col), snap => {
-    S.c[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    if (S.user) render();
-  }, e => console.error(col, e)));
-}
-function stopWatchers() { while (unsubs.length) unsubs.pop()(); }
-const upsert = (col, id, data) => {
-  const a = S.c[col]; const i = a.findIndex(x => x.id === id);
-  if (i < 0) a.push({ id, ...data }); else a[i] = { ...a[i], ...data };
-};
-const removeLocal = (col, id) => { S.c[col] = S.c[col].filter(x => x.id !== id); };
-async function put(col, id, data) {
-  if (IS_PREVIEW) { upsert(col, id, data); return render(); }
-  await FM.setDoc(FM.doc(DB, col, id), data, { merge: true });
-}
-async function batch(ops) {
-  if (IS_PREVIEW) {
-    ops.forEach(o => o.data === null ? removeLocal(o.col, o.id) : upsert(o.col, o.id, o.data));
-    return render();
-  }
-  const b = FM.writeBatch(DB);
-  ops.forEach(o => {
-    const ref = FM.doc(DB, o.col, o.id);
-    o.data === null ? b.delete(ref) : b.set(ref, o.data, { merge: true });
-  });
-  if (ops.length) await b.commit();
-}
-async function del(col, id) { await batch([{ col, id, data: null }]); }
-
-// ===== Helper domain =====
-const st = () => ({ monthlyFee: 100000, cockPrice: 4000, bankInfo: '', ...(S.c.settings[0] || {}) });
-const mName = id => { const m = S.c.members.find(x => x.id === id); return m ? (m.nick || m.name) : '?'; };
-const sess = id => S.c.sessions.find(x => x.id === id);
-const sessLabel = id => { const s = sess(id); return s ? `${shortDate(s.date)} ${s.location || ''}`.trim() : '-'; };
-const billTotal = b => (Number(b.cocks) || 0) * (Number(b.price) || st().cockPrice) + (Number(b.extra) || 0);
-const cashBal = () => S.c.cashflow.reduce((a, c) => a + (c.flow === 'masuk' ? Number(c.amount) : -Number(c.amount)), 0);
-const stockCount = () => S.c.shuttle_stock.reduce((a, s) => a + (Number(s.qty) || 0), 0);
-const isSuper = () => S.user?.kind === 'admin' && S.user.role === 'super_admin';
-const payCur = r => r.status === 'lunas' ? `lunas:${r.method || 'tunai'}` : r.status;
-const payOpts = cur => PAY.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('');
-const statusTxt = r => r.status === 'lunas' ? `✅ Lunas (${r.method || 'tunai'})` : r.status === 'menunggu_verifikasi' ? '🕒 Menunggu Verifikasi' : '⏳ Belum Bayar';
-
-// Satu sumber kebenaran: ubah status pembayaran + sinkron buku kas dalam satu batch
-function payOps(kind, id, patch) {
-  const col = kind === 'due' ? 'dues' : 'billings';
-  const cur = S.c[col].find(x => x.id === id);
-  if (!cur) return [];
-  const next = { ...cur, ...patch };
-  const cf = (kind === 'due' ? 'due_' : 'bill_') + id;
-  const ops = [{ col, id, data: patch }];
-  if (next.status === 'lunas') {
-    const amount = kind === 'due' ? Number(next.amount) : billTotal(next);
-    const desc = kind === 'due'
-      ? `Iuran ${monthLabel(next.period)} - ${mName(next.memberId)}`
-      : `Bola ${sessLabel(next.sessionId)} - ${mName(next.memberId)}`;
-    ops.push({ col: 'cashflow', id: cf, data: { date: today(), flow: 'masuk', category: kind === 'due' ? 'iuran_bulanan' : 'uang_bola', amount, desc, ref: id } });
-  } else {
-    ops.push({ col: 'cashflow', id: cf, data: null });
-  }
-  return ops;
-}
-
-const memberEmail = u => `${u.trim().toLowerCase()}@member.pbmutiara.id`;
-async function createMemberAuth(username, pw, memberId) {
-  if (IS_PREVIEW) return '';
-  const cred = await AM.createUserWithEmailAndPassword(SEC_AUTH, memberEmail(username), pw);
-  await AM.signOut(SEC_AUTH);
-  await put('member_logins', cred.user.uid, { memberId, username: username.trim().toLowerCase() });
-  return cred.user.uid;
-}
-
-// ===== Auth =====
-async function loginAdmin(email, pw) {
-  if (IS_PREVIEW) {
-    if (email === 'admin@demo.id' && pw === 'demo123') {
-      S.user = { kind: 'admin', uid: 'demo-admin', name: 'Ketua PB', role: 'super_admin' };
-      S.view = 'dash'; S.flash = ''; return render();
+    // ===== Helper =====
+    const $ = (s, r = document) => r.querySelector(s);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rp = n => {
+      const v = Math.round(Number(n) || 0);
+      return (v < 0 ? '-Rp' : 'Rp') + Math.abs(v).toLocaleString('id-ID');
+    };
+    const today = () => new Date().toLocaleDateString('sv-SE');
+    const period = () => today().slice(0, 7);
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+    const monthLabel = p => new Date(p + '-01T00:00').toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    const dateLabel = d => d ? new Date(d + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+    const shortDate = d => d ? new Date(d + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+    const byName = (a, b) => (a.name || '').localeCompare(b.name || '');
+    const fld = (f, n) => f.elements.namedItem(n);
+    const kpi = (l, v) => `<div class="card glass kpi"><small>${l}</small><b>${v}</b></div>`;
+    const empty = (t = 'Belum ada data') => `<div class="empty">${t}</div>`;
+    const isManual = r => !/^(due|bill)_/.test(r.id);
+    function toast(m) {
+      const t = $('#toast');
+      t.textContent = m; t.classList.add('show');
+      clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
     }
-    throw new Error('Email atau password salah');
-  }
-  await AM.signInWithEmailAndPassword(AUTH, email, pw);
-}
-async function loginMember(username, pw) {
-  const u = username.trim().toLowerCase();
-  if (IS_PREVIEW) {
-    const m = S.c.members.find(x => x.username === u);
-    if (m && pw === 'demo123') {
-      S.user = { kind: 'member', memberId: m.id, name: m.nick || m.name };
-      S.view = 'home'; S.flash = ''; return render();
+    async function copy(text) {
+      try { await navigator.clipboard.writeText(text); toast('Rekap tersalin ke clipboard'); }
+      catch { toast('Gagal menyalin di perangkat ini'); }
     }
-    throw new Error('Username atau password salah');
-  }
-  await AM.signInWithEmailAndPassword(AUTH, memberEmail(u), pw);
-}
-async function logout() {
-  if (!IS_PREVIEW) await AM.signOut(AUTH);
-  S.user = null; S.view = ''; S.sid = null; render();
-}
+    const friendlyErr = e => {
+      const m = e?.message || '';
+      if (String(e?.code || '').startsWith('auth/')) return 'Email/username atau password salah';
+      if (/permission/i.test(m) || e?.code === 'permission-denied') return 'Akses ditolak oleh aturan database';
+      return m || 'Terjadi kesalahan';
+    };
+    async function compress(file) {
+      return new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => {
+          const s = Math.min(1, 900 / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(img.src);
+          res(c.toDataURL('image/jpeg', 0.6));
+        };
+        img.onerror = () => rej(new Error('Gambar tidak bisa dibaca'));
+        img.src = URL.createObjectURL(file);
+      });
+    }
 
-// ===== Views =====
-function vLogin() {
-  const admin = S.ltab === 'admin';
-  return `<div class="login"><div class="glass login-card">
+    // ===== State =====
+    const COLS = ['settings', 'admins', 'members', 'dues', 'sessions', 'billings', 'shuttle_stock', 'cashflow'];
+    const S = { user: null, view: '', ltab: 'admin', flash: '', sid: null, dp: '', df: 'semua', mtab: 'tetap', exp: '', pwVis: {}, c: {} };
+    COLS.forEach(k => S.c[k] = []);
+    S.c.member_logins = [];
+    if (IS_PREVIEW) S.c = JSON.parse(JSON.stringify(DEMO));
+
+    // ===== Firebase (hanya produksi) =====
+    let DB = null, AUTH = null, SEC_AUTH = null, FM = null, AM = null;
+    if (!IS_PREVIEW) {
+      const [appM, authM, fsM] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+      ]);
+      const app = appM.initializeApp(firebaseConfig);
+      const secApp = appM.initializeApp(firebaseConfig, 'sec');
+      AM = authM; FM = fsM;
+      AUTH = authM.getAuth(app);
+      SEC_AUTH = authM.getAuth(secApp);
+      DB = fsM.getFirestore(app);
+    }
+
+    // ===== Data layer: preview = memori, produksi = Firestore real-time =====
+    const unsubs = [];
+    function watch(col) {
+      unsubs.push(FM.onSnapshot(FM.collection(DB, col), snap => {
+        S.c[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (S.user) render();
+      }, e => console.error(col, e)));
+    }
+    function stopWatchers() { while (unsubs.length) unsubs.pop()(); }
+    const upsert = (col, id, data) => {
+      const a = S.c[col]; const i = a.findIndex(x => x.id === id);
+      if (i < 0) a.push({ id, ...data }); else a[i] = { ...a[i], ...data };
+    };
+    const removeLocal = (col, id) => { S.c[col] = S.c[col].filter(x => x.id !== id); };
+    async function put(col, id, data) {
+      if (IS_PREVIEW) { upsert(col, id, data); return render(); }
+      await FM.setDoc(FM.doc(DB, col, id), data, { merge: true });
+    }
+    async function batch(ops) {
+      if (IS_PREVIEW) {
+        ops.forEach(o => o.data === null ? removeLocal(o.col, o.id) : upsert(o.col, o.id, o.data));
+        return render();
+      }
+      const b = FM.writeBatch(DB);
+      ops.forEach(o => {
+        const ref = FM.doc(DB, o.col, o.id);
+        o.data === null ? b.delete(ref) : b.set(ref, o.data, { merge: true });
+      });
+      if (ops.length) await b.commit();
+    }
+    async function del(col, id) { await batch([{ col, id, data: null }]); }
+
+    // ===== Helper domain =====
+    const st = () => ({ monthlyFee: 100000, cockPrice: 4000, bankInfo: '', ...(S.c.settings[0] || {}) });
+    const mName = id => { const m = S.c.members.find(x => x.id === id); return m ? (m.nick || m.name) : '?'; };
+    const sess = id => S.c.sessions.find(x => x.id === id);
+    const sessLabel = id => { const s = sess(id); return s ? `${shortDate(s.date)} ${s.location || ''}`.trim() : '-'; };
+    const billTotal = b => (Number(b.cocks) || 0) * (Number(b.price) || st().cockPrice) + (Number(b.extra) || 0);
+    const cashBal = () => S.c.cashflow.reduce((a, c) => a + (c.flow === 'masuk' ? Number(c.amount) : -Number(c.amount)), 0);
+    const stockCount = () => S.c.shuttle_stock.reduce((a, s) => a + (Number(s.qty) || 0), 0);
+    const isSuper = () => S.user?.kind === 'admin' && S.user.role === 'super_admin';
+    const payCur = r => r.status === 'lunas' ? `lunas:${r.method || 'tunai'}` : r.status;
+    const payOpts = cur => PAY.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('');
+    const statusTxt = r => r.status === 'lunas' ? `✅ Lunas (${r.method || 'tunai'})` : r.status === 'menunggu_verifikasi' ? '🕒 Menunggu Verifikasi' : '⏳ Belum Bayar';
+
+    // Satu sumber kebenaran: ubah status pembayaran + sinkron buku kas dalam satu batch
+    function payOps(kind, id, patch) {
+      const col = kind === 'due' ? 'dues' : 'billings';
+      const cur = S.c[col].find(x => x.id === id);
+      if (!cur) return [];
+      const next = { ...cur, ...patch };
+      const cf = (kind === 'due' ? 'due_' : 'bill_') + id;
+      const ops = [{ col, id, data: patch }];
+      if (next.status === 'lunas') {
+        const amount = kind === 'due' ? Number(next.amount) : billTotal(next);
+        const desc = kind === 'due'
+          ? `Iuran ${monthLabel(next.period)} - ${mName(next.memberId)}`
+          : `Bola ${sessLabel(next.sessionId)} - ${mName(next.memberId)}`;
+        ops.push({ col: 'cashflow', id: cf, data: { date: today(), flow: 'masuk', category: kind === 'due' ? 'iuran_bulanan' : 'uang_bola', amount, desc, ref: id } });
+      } else {
+        ops.push({ col: 'cashflow', id: cf, data: null });
+      }
+      return ops;
+    }
+
+    const memberEmail = u => `${u.trim().toLowerCase()}@member.pbmutiara.id`;
+    async function createMemberAuth(username, pw, memberId) {
+      const u = username.trim().toLowerCase();
+      if (IS_PREVIEW) {
+        await put('member_logins', memberId, { memberId, username: u, pass: pw });
+        return memberId;
+      }
+      const cred = await AM.createUserWithEmailAndPassword(SEC_AUTH, memberEmail(u), pw);
+      await AM.signOut(SEC_AUTH);
+      await put('member_logins', cred.user.uid, { memberId, username: u, pass: pw });
+      return cred.user.uid;
+    }
+    function findMemberLogin(m) {
+      return S.c.member_logins.find(x => x.memberId === m.id || (m.authUid && x.id === m.authUid));
+    }
+
+    // ===== Auth =====
+    async function loginAdmin(email, pw) {
+      if (IS_PREVIEW) {
+        if (email === 'admin@demo.id' && pw === 'demo123') {
+          S.user = { kind: 'admin', uid: 'demo-admin', name: 'Ketua PB', role: 'super_admin' };
+          S.view = 'dash'; S.flash = ''; return render();
+        }
+        throw new Error('Email atau password salah');
+      }
+      await AM.signInWithEmailAndPassword(AUTH, email, pw);
+    }
+    async function loginMember(username, pw) {
+      const u = username.trim().toLowerCase();
+      if (IS_PREVIEW) {
+        const m = S.c.members.find(x => x.username === u);
+        if (m && pw === 'demo123') {
+          S.user = { kind: 'member', memberId: m.id, name: m.nick || m.name };
+          S.view = 'home'; S.flash = ''; return render();
+        }
+        throw new Error('Username atau password salah');
+      }
+      await AM.signInWithEmailAndPassword(AUTH, memberEmail(u), pw);
+    }
+    async function logout() {
+      if (!IS_PREVIEW) await AM.signOut(AUTH);
+      S.user = null; S.view = ''; S.sid = null; render();
+    }
+
+    // ===== Views =====
+    function vLogin() {
+      const admin = S.ltab === 'admin';
+      return `<div class="login"><div class="glass login-card">
     <div class="brand">
       <div class="login-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M9.5 14 6 4h12l-3.5 10"/><path d="M10.5 4v9.5M13.5 4v9.5"/></svg></div>
       <div class="b1">ShuttleKas</div><div class="b2">PB. Mutiara</div>
@@ -362,20 +1011,20 @@ function vLogin() {
       <button class="${!admin ? 'on' : ''}" data-act="ltab" data-v="member">Member</button>
     </div>
     ${admin
-      ? `<form data-f="login-admin"><label>Email</label><input name="email" type="email" required><label>Password</label><input name="pw" type="password" required><button class="btn full">Masuk</button></form>`
-      : `<form data-f="login-member"><label>Username</label><input name="u" required><label>Password</label><input name="pw" type="password" required><button class="btn full">Masuk</button></form>`}
+          ? `<form data-f="login-admin"><label>Email</label><input name="email" type="email" required><label>Password</label><input name="pw" type="password" required><button class="btn full">Masuk</button></form>`
+          : `<form data-f="login-member"><label>Username</label><input name="u" required><label>Password</label><input name="pw" type="password" required><button class="btn full">Masuk</button></form>`}
     ${S.flash ? `<p class="err">${esc(S.flash)}</p>` : ''}
   </div></div>`;
-}
+    }
 
-function svgCashChart(months) {
-  const W = 440, H = 150, px = 14, py = 14, ch = H - 32;
-  const max = Math.max(1, ...months.flatMap(m => [m.in, m.out]));
-  const pts = k => months.map((m, i) => [px + (i * (W - px * 2)) / Math.max(1, months.length - 1), py + ch - (m[k] / max) * ch]);
-  const path = p => p.map(([x, y], i) => (i ? `L${x.toFixed(1)},${y.toFixed(1)}` : `M${x.toFixed(1)},${y.toFixed(1)}`)).join(' ');
-  const pIn = pts('in'), pOut = pts('out');
-  const area = `${path(pIn)} L${pIn[pIn.length - 1][0].toFixed(1)},${py + ch} L${pIn[0][0].toFixed(1)},${py + ch} Z`;
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+    function svgCashChart(months) {
+      const W = 440, H = 150, px = 14, py = 14, ch = H - 32;
+      const max = Math.max(1, ...months.flatMap(m => [m.in, m.out]));
+      const pts = k => months.map((m, i) => [px + (i * (W - px * 2)) / Math.max(1, months.length - 1), py + ch - (m[k] / max) * ch]);
+      const path = p => p.map(([x, y], i) => (i ? `L${x.toFixed(1)},${y.toFixed(1)}` : `M${x.toFixed(1)},${y.toFixed(1)}`)).join(' ');
+      const pIn = pts('in'), pOut = pts('out');
+      const area = `${path(pIn)} L${pIn[pIn.length - 1][0].toFixed(1)},${py + ch} L${pIn[0][0].toFixed(1)},${py + ch} Z`;
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
     <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb" stop-opacity=".22"/><stop offset="100%" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>
     <line x1="${px}" y1="${py + ch}" x2="${W - px}" y2="${py + ch}" stroke="#e5e7eb"/>
     <path d="${area}" fill="url(#cg)"/>
@@ -383,698 +1032,60 @@ function svgCashChart(months) {
     <path d="${path(pOut)}" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-linejoin="round"/>
     ${months.map((m, i) => `<text x="${pIn[i][0].toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="10.5" fill="#6b7280">${esc(m.lbl)}</text>`).join('')}
   </svg>`;
-}
+    }
 
-function svgBarChart(bars) {
-  const W = 380, H = 148, ch = 112;
-  if (!bars.length) return empty('Belum ada data sesi');
-  const max = Math.max(1, ...bars.map(b => b.v));
-  const bw = Math.min(34, (W - 24) / bars.length - 10);
-  const step = W / bars.length;
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+    function svgBarChart(bars) {
+      const W = 380, H = 148, ch = 112;
+      if (!bars.length) return empty('Belum ada data sesi');
+      const max = Math.max(1, ...bars.map(b => b.v));
+      const bw = Math.min(34, (W - 24) / bars.length - 10);
+      const step = W / bars.length;
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
     <line x1="8" y1="${ch + 12}" x2="${W - 8}" y2="${ch + 12}" stroke="#e5e7eb"/>
     ${bars.map((b, i) => {
-      const h = Math.max(4, (b.v / max) * ch);
-      const x = step * i + (step - bw) / 2, y = ch + 12 - h;
-      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="#2563eb"/>
+        const h = Math.max(4, (b.v / max) * ch);
+        const x = step * i + (step - bw) / 2, y = ch + 12 - h;
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="6" fill="#2563eb"/>
         <text x="${(x + bw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="10" fill="#6b7280">${b.v}</text>
         <text x="${(x + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="10.5" fill="#6b7280">${esc(b.lbl)}</text>`;
-    }).join('')}
+      }).join('')}
   </svg>`;
-}
-
-function vDash() {
-  const p = period();
-  const bal = cashBal();
-  const tetap = S.c.members.filter(m => m.type === 'tetap' && m.status === 'aktif');
-  const lunas = S.c.dues.filter(d => d.period === p && d.status === 'lunas').length;
-  const pct = tetap.length ? Math.round((lunas / tetap.length) * 100) : 0;
-  const openBills = S.c.billings.filter(b => b.status !== 'lunas');
-  const tunggak = openBills.reduce((a, b) => a + billTotal(b), 0);
-  const tunggakMem = new Set(openBills.map(b => b.memberId)).size;
-  const stok = stockCount();
-  const d0 = new Date(p + '-01T00:00');
-  const months = Array.from({ length: 6 }, (_, i) => {
-    const dt = new Date(d0.getFullYear(), d0.getMonth() - (5 - i), 1);
-    const ym = dt.toISOString().slice(0, 7);
-    const rows = S.c.cashflow.filter(c => (c.date || '').startsWith(ym));
-    return {
-      lbl: dt.toLocaleDateString('id-ID', { month: 'short' }),
-      in: rows.filter(c => c.flow === 'masuk').reduce((a, c) => a + Number(c.amount || 0), 0),
-      out: rows.filter(c => c.flow === 'keluar').reduce((a, c) => a + Number(c.amount || 0), 0)
-    };
-  });
-  const sessBars = [...S.c.sessions].sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(-6)
-    .map((s, i) => ({
-      lbl: `Sesi ${i + 1}`,
-      v: Number(s.physical) || S.c.billings.filter(b => b.sessionId === s.id).reduce((a, b) => a + (Number(b.cocks) || 0), 0)
-    }));
-  const recent = [
-    ...S.c.billings.map(b => ({ name: mName(b.memberId), amt: billTotal(b), st: b.status })),
-    ...S.c.dues.map(d => ({ name: mName(d.memberId), amt: Number(d.amount) || 0, st: d.status }))
-  ].slice(0, 5);
-  const rPill = st => st === 'lunas' ? '<span class="pill ok">Lunas</span>' : st === 'menunggu_verifikasi' ? '<span class="pill warn">Menunggu</span>' : '<span class="pill due">Tunggakan</span>';
-  const r = 42, circ = 2 * Math.PI * r, dash = (pct / 100) * circ;
-
-  return `<div class="dash-head">
-      <h2>Dashboard</h2>
-      <div class="row">
-        <button class="btn" data-act="go" data-v="sess">+ Sesi Main Baru</button>
-        <button class="btn ghost" data-act="go" data-v="dues">Cek Iuran Bulan Ini</button>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="card glass kpi">
-        <div class="kpi-top"><div><small>Saldo Kas</small><b class="${bal < 0 ? 'out' : ''}">${rp(bal)}</b></div><div class="kpi-ic ${bal < 0 ? 'r' : 'b'}">${IC.dues}</div></div>
-        <div class="kpi-sub">${bal < 0 ? 'Defisit kas saat ini' : 'Kas tersedia'}</div>
-      </div>
-      <div class="card glass kpi">
-        <div class="kpi-top"><div><small>Iuran ${monthLabel(p)}</small><b>${lunas} / ${tetap.length} Member Lunas</b></div><div class="kpi-ic b">${IC.mem}</div></div>
-        <div class="pbar"><span style="width:${pct}%"></span></div>
-      </div>
-      <div class="card glass kpi">
-        <div class="kpi-top"><div><small>Tunggakan Bola</small><b>${rp(tunggak)}</b></div><div class="kpi-ic g">${IC.kas}</div></div>
-        <div class="kpi-sub">Dari ${tunggakMem} member</div>
-      </div>
-      <div class="card glass kpi">
-        <div class="kpi-top"><div><small>Sisa Stok Bola</small><b>${stok} biji · ≈ ${Math.floor(stok / SLOP)} slop</b></div><div class="kpi-ic g">${IC.sess}</div></div>
-        <div class="kpi-sub"><span class="pill ${stok < SLOP ? 'warn' : 'ok'}">${stok < SLOP ? 'Stok menipis' : 'Stok aman'}</span></div>
-      </div>
-    </div>
-    <div class="dgrid2">
-      <div class="card glass">
-        <div class="chart-head">
-          <h3>Arus Kas Bulanan</h3>
-          <div class="legend"><span><i class="dot" style="background:var(--p)"></i>Pemasukan</span><span><i class="dot" style="background:var(--r)"></i>Pengeluaran</span></div>
-        </div>
-        ${svgCashChart(months)}
-      </div>
-      <div class="card glass">
-        <div class="chart-head"><h3>Status Iuran Bulan Ini</h3></div>
-        <div class="donut-wrap">
-          <svg width="116" height="116" viewBox="0 0 116 116">
-            <circle cx="58" cy="58" r="${r}" fill="none" stroke="#e5e7eb" stroke-width="12"/>
-            <circle cx="58" cy="58" r="${r}" fill="none" stroke="#2563eb" stroke-width="12" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 58 58)"/>
-            <text x="58" y="56" text-anchor="middle" font-size="18" font-weight="700" fill="#111827">${pct}%</text>
-            <text x="58" y="71" text-anchor="middle" font-size="11" fill="#6b7280">Lunas</text>
-          </svg>
-          <div class="legend" style="margin-top:8px"><span><i class="dot" style="background:var(--p)"></i>Lunas</span><span><i class="dot" style="background:#d1d5db"></i>Belum Lunas</span></div>
-        </div>
-      </div>
-    </div>
-    <div class="dgrid3">
-      <div class="card glass">
-        <div class="chart-head"><h3>Pemakaian Bola per Sesi</h3></div>
-        ${svgBarChart(sessBars)}
-      </div>
-      <div class="card glass">
-        <div class="chart-head"><h3>Aktivitas &amp; Tunggakan Terbaru</h3></div>
-        ${recent.map(x => `<div class="prow"><span>${esc(x.name)}</span><div class="row"><b>${rp(x.amt)}</b>${rPill(x.st)}</div></div>`).join('') || empty()}
-      </div>
-    </div>`;
-}
-
-function vDues() {
-  const p = S.dp || period();
-  const s = st();
-  const rows = S.c.members.filter(m => m.type === 'tetap' && m.status === 'aktif').sort(byName)
-    .map(m => ({ m, d: S.c.dues.find(x => x.memberId === m.id && x.period === p) }))
-    .filter(r => S.df === 'semua' || (r.d ? r.d.status : 'none') === S.df);
-  return `<h2>Iuran Bulanan</h2>
-    <div class="card glass">
-      <div class="row">
-        <input type="month" value="${p}" data-f="dp" style="width:auto">
-        <select data-f="df" style="width:auto">
-          ${[['semua', 'Semua'], ['belum_bayar', 'Belum Bayar'], ['menunggu_verifikasi', 'Menunggu Verifikasi'], ['lunas', 'Lunas'], ['none', 'Belum Ditagih']]
-            .map(([v, l]) => `<option value="${v}" ${S.df === v ? 'selected' : ''}>${l}</option>`).join('')}
-        </select>
-        <button class="btn" data-act="genDues">Generate Tagihan</button>
-        <button class="btn ghost" data-act="waDues">Salin Rekap WA</button>
-      </div>
-    </div>
-    <div class="card glass">
-      ${rows.map(({ m, d }) => `
-        <div class="prow">
-          <div><b>${esc(m.name)}</b><small>${esc(m.wa || '')}</small></div>
-          <div class="row">
-            ${d ? `<select data-f="pay" data-k="due" data-id="${d.id}">${payOpts(payCur(d))}</select>` : '<small class="muted">Belum ditagih</small>'}
-            <b>${rp(d ? d.amount : s.monthlyFee)}</b>
-          </div>
-          ${d?.proof ? `<details style="width:100%"><summary>Lihat bukti transfer</summary><img class="proof" src="${d.proof}" alt="Bukti"></details>` : ''}
-        </div>`).join('') || empty()}
-    </div>`;
-}
-
-function vSess() {
-  if (S.sid && sess(S.sid)) return vSessDetail(sess(S.sid));
-  S.sid = null;
-  const list = [...S.c.sessions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  return `<h2>Sesi Main</h2>
-    <form class="card glass" data-f="new-session">
-      <h3>Buat Sesi Baru</h3>
-      <div class="fgrid">
-        <div><label>Tanggal</label><input type="date" name="date" value="${today()}" required></div>
-        <div><label>Jam</label><input type="time" name="time" value="19:00"></div>
-        <div><label>Lokasi GOR</label><input name="location" required></div>
-        <div><label>Catatan</label><input name="notes"></div>
-      </div>
-      <button class="btn" style="margin-top:12px">Buat Sesi</button>
-    </form>
-    ${list.map(s => `<button class="card glass item" data-act="openSess" data-id="${s.id}">
-      <b>${dateLabel(s.date)} · ${esc(s.time || '')}</b>
-      <span>${esc(s.location)} — ${s.status === 'selesai' ? 'Selesai' : 'Berlangsung'}</span>
-    </button>`).join('') || empty()}`;
-}
-
-function vSessDetail(s) {
-  const bl = S.c.billings.filter(b => b.sessionId === s.id);
-  const players = bl.map(b => ({ b, m: S.c.members.find(x => x.id === b.memberId) }))
-    .filter(x => x.m).sort((a, b) => byName(a.m, b.m));
-  const cands = S.c.members.filter(m => m.status === 'aktif' && !bl.some(b => b.memberId === m.id)).sort(byName);
-  const total = bl.reduce((a, b) => a + billTotal(b), 0);
-  const opt = arr => arr.map(m => `<option value="${m.id}">${esc(m.name)}${m.type === 'tamu' ? ' (Tamu)' : ''}</option>`).join('');
-  return `
-    <button class="link" data-act="backSess">← Semua sesi</button>
-    <h2>${dateLabel(s.date)} · ${esc(s.location)}</h2>
-    <p class="muted">Jam ${esc(s.time || '-')} ${s.notes ? '· ' + esc(s.notes) : ''}</p>
-    <div class="grid">
-      ${kpi('Total Tagihan Sesi', rp(total))}
-      ${kpi('Bola Fisik Terpakai', `${s.physical || 0} biji`)}
-      ${kpi('Sisa Stok Bola', `${stockCount()} biji`)}
-    </div>
-    <div class="card glass">
-      <h3>Hadir & Counter Bola</h3>
-      <form class="row" data-f="add-player" data-id="${s.id}">
-        <select name="m" required style="flex:1">${opt(cands) || '<option value="">Semua sudah hadir</option>'}</select>
-        <button class="btn">+ Tambah Pemain</button>
-      </form>
-      ${players.map(({ b, m }) => `
-        <div class="prow">
-          <div><b>${esc(m.nick || m.name)}</b>${m.type === 'tamu' ? '<span class="tag">Tamu</span>' : ''}<small>${rp(billTotal(b))}</small></div>
-          <div class="ctr">
-            <button data-act="cock" data-id="${b.id}" data-d="-1">−</button>
-            <b>${b.cocks || 0}</b>
-            <button data-act="cock" data-id="${b.id}" data-d="1">+</button>
-          </div>
-          <input type="number" min="0" value="${b.extra || 0}" data-f="extra" data-id="${b.id}" title="Biaya tambahan (Rp)" style="width:120px">
-          <select data-f="pay" data-k="bill" data-id="${b.id}" style="width:auto">${payOpts(payCur(b))}</select>
-        </div>`).join('') || empty('Belum ada pemain hadir')}
-    </div>
-    ${players.length ? `
-    <form class="card glass" data-f="match" data-id="${s.id}">
-      <h3>Input Per Pertandingan</h3>
-      <p class="muted">Pilih pemain dalam satu gim dan jumlah bola fisik yang terpakai. Setiap pemain bertambah bola, stok berkurang.</p>
-      <div class="fgrid">
-        ${[1, 2, 3, 4].map(i => `<select name="p${i}"><option value="">Pemain ${i}</option>${players.map(({ m }) => `<option value="${m.id}">${esc(m.nick || m.name)}</option>`).join('')}</select>`).join('')}
-        <input type="number" name="n" min="1" placeholder="Bola fisik terpakai" required>
-      </div>
-      <button class="btn" style="margin-top:12px">Catat Gim</button>
-    </form>` : ''}
-    <div class="row" style="margin-top:12px">
-      <button class="btn ghost" data-act="waSess" data-id="${s.id}">Salin Rekap Bola WA</button>
-      ${s.status !== 'selesai' ? `<button class="btn ghost" data-act="doneSess" data-id="${s.id}">Tandai Selesai</button>` : ''}
-    </div>`;
-}
-
-function memRow(m) {
-  const duesOpen = S.c.dues.filter(d => d.memberId === m.id && d.status !== 'lunas').reduce((a, d) => a + (Number(d.amount) || 0), 0);
-  const bills = S.c.billings.filter(b => b.memberId === m.id);
-  const bola = bills.filter(b => b.status !== 'lunas').reduce((a, b) => a + billTotal(b), 0);
-  return `<div class="card glass">
-    <div class="prow" style="border:0;padding:0">
-      <div><b>${esc(m.name)}</b> ${m.nick && m.nick !== m.name ? `<small>(${esc(m.nick)})</small>` : ''}
-        <small>${esc(m.wa || '-')}${m.username ? ' · login: ' + esc(m.username) : ''}</small></div>
-      <select data-f="mstatus" data-id="${m.id}" style="width:auto">
-        ${[['aktif', 'Aktif'], ['cuti', 'Cuti'], ['nonaktif', 'Non-Aktif']].map(([v, l]) => `<option value="${v}" ${m.status === v ? 'selected' : ''}>${l}</option>`).join('')}
-      </select>
-    </div>
-    <div class="muted" style="font-size:13px;margin:6px 0">Tunggakan iuran ${rp(duesOpen)} · Tunggakan bola ${rp(bola)} · Kehadiran ${bills.length} sesi</div>
-    <div class="row">
-      ${m.type === 'tetap' ? `<form class="row" data-f="reset-pw" data-id="${m.id}" data-u="${esc(m.username)}">
-        <input name="pw" type="password" placeholder="Password baru" style="width:170px"><button class="btn ghost">Ganti Password</button></form>` : ''}
-      ${isSuper() ? `<button class="btn danger" data-act="delMem" data-id="${m.id}">Hapus</button>` : ''}
-    </div>
-  </div>`;
-}
-
-function vMem() {
-  const t = S.mtab;
-  const list = S.c.members.filter(m => m.type === t).sort(byName);
-  return `<h2>Member & Tamu</h2>
-    <div class="seg">
-      <button class="${t === 'tetap' ? 'on' : ''}" data-act="mtab" data-v="tetap">Member Tetap</button>
-      <button class="${t === 'tamu' ? 'on' : ''}" data-act="mtab" data-v="tamu">Pemain Tamu</button>
-    </div>
-    <form class="card glass" data-f="add-member">
-      <h3>Tambah ${t === 'tetap' ? 'Member Tetap' : 'Pemain Tamu'}</h3>
-      <input type="hidden" name="type" value="${t}">
-      <div class="fgrid">
-        <div><label>Nama Lengkap</label><input name="name" required></div>
-        <div><label>Nama Panggilan</label><input name="nick"></div>
-        <div><label>Nomor WhatsApp</label><input name="wa" inputmode="tel"></div>
-        <div><label>Status</label><select name="status"><option value="aktif">Aktif</option><option value="cuti">Cuti</option><option value="nonaktif">Non-Aktif</option></select></div>
-        ${t === 'tetap' ? `<div><label>Username login</label><input name="username" required></div>
-        <div><label>Password awal (min. 6)</label><input name="password" type="password" required></div>` : ''}
-      </div>
-      <button class="btn" style="margin-top:12px">Simpan</button>
-    </form>
-    ${list.map(memRow).join('') || empty()}`;
-}
-
-function vKas(admin) {
-  const p = S.exp || period();
-  const rows = [...S.c.cashflow].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const stok = [...S.c.shuttle_stock].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  return `<h2>${admin ? 'Stok Bola & Buku Kas' : 'Buku Kas'}</h2>
-    <div class="grid">${kpi('Saldo Kas', rp(cashBal()))}${kpi('Sisa Stok Bola', `${stockCount()} biji`)}</div>
-    ${admin ? `
-    <form class="card glass" data-f="slop">
-      <h3>Catat Pembelian Bola (1 slop = ${SLOP} biji)</h3>
-      <div class="fgrid">
-        <div><label>Merek</label><input name="brand"></div>
-        <div><label>Jumlah slop</label><input name="slop" type="number" min="1" value="1"></div>
-        <div><label>Harga beli (Rp)</label><input name="price" type="number" min="0" value="0"></div>
-      </div>
-      <button class="btn" style="margin-top:12px">Tambah Stok</button>
-    </form>
-    <div class="card glass"><h3>Riwayat Stok</h3>
-      ${stok.map(s => `<div class="prow"><div><b>${shortDate(s.date)}</b><small>${s.type === 'beli_slop' ? 'Beli slop ' + esc(s.brand || '') + ' · ' + rp(s.price) : 'Dipakai sesi · ' + esc(s.notes || '')}</small></div><b class="${s.qty >= 0 ? 'in' : 'out'}">${s.qty >= 0 ? '+' : ''}${s.qty} biji</b></div>`).join('') || empty()}
-    </div>` : ''}
-    <div class="card glass">
-      ${admin ? `
-      <form data-f="kas-manual">
-        <h3>Catat Manual</h3>
-        <div class="fgrid">
-          <div><label>Tanggal</label><input type="date" name="date" value="${today()}" required></div>
-          <div><label>Arah</label><select name="flow"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select></div>
-          <div><label>Kategori</label><select name="category">${Object.entries(CATS).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
-          <div><label>Jumlah (Rp)</label><input name="amount" type="number" min="1" required></div>
-          <div><label>Keterangan</label><input name="desc" required></div>
-        </div>
-        <button class="btn" style="margin-top:12px">Simpan</button>
-      </form>
-      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">` : ''}
-      <h3>Buku Kas</h3>
-      ${admin ? `<div class="row" style="margin-bottom:10px">
-        <input type="month" value="${p}" data-f="exp" style="width:auto">
-        <button class="btn ghost" data-act="xlsx">Ekspor Excel</button>
-        <button class="btn ghost" data-act="pdf">Ekspor PDF</button></div>` : ''}
-      <div class="tablewrap"><table>
-        <thead><tr><th>Tanggal</th><th>Arah</th><th>Kategori</th><th>Keterangan</th><th>Jumlah</th>${admin ? '<th></th>' : ''}</tr></thead>
-        <tbody>${rows.map(r => `<tr>
-          <td>${shortDate(r.date)}</td>
-          <td>${r.flow === 'masuk' ? 'Masuk' : 'Keluar'}</td>
-          <td>${esc(CATS[r.category] || r.category)}</td>
-          <td>${esc(r.desc)}</td>
-          <td class="${r.flow === 'masuk' ? 'in' : 'out'}">${r.flow === 'masuk' ? '+' : '−'}${rp(r.amount)}</td>
-          ${admin ? `<td>${isManual(r) && isSuper() ? `<button class="link" data-act="delKas" data-id="${r.id}">Hapus</button>` : ''}</td>` : ''}
-        </tr>`).join('') || `<tr><td colspan="6">Belum ada catatan</td></tr>`}</tbody>
-      </table></div>
-    </div>`;
-}
-
-function vSet() {
-  const s = st(); const sup = isSuper();
-  const admins = [...S.c.admins].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-  const dis = sup ? '' : 'disabled';
-  return `<h2>Pengaturan</h2>
-    <form class="card glass" data-f="settings">
-      <h3>Pengaturan Klub</h3>
-      <p class="muted">ShuttleKas — PB. Mutiara</p>
-      <div class="fgrid">
-        <div><label>Nominal Iuran Bulanan (Rp)</label><input name="fee" type="number" value="${s.monthlyFee}" ${dis}></div>
-        <div><label>Tarif per Bola (Rp)</label><input name="cock" type="number" value="${s.cockPrice}" ${dis}></div>
-        <div style="grid-column:1/-1"><label>Info Rekening / QRIS</label><input name="bank" value="${esc(s.bankInfo)}" ${dis}></div>
-      </div>
-      ${sup ? '<button class="btn" style="margin-top:12px">Simpan Pengaturan</button>' : '<small class="muted">Hanya Super Admin yang bisa mengubah pengaturan.</small>'}
-    </form>
-    ${sup ? `<form class="card glass" data-f="admin">
-      <h3>Tambah Admin</h3>
-      <p class="muted">Buat akun di Firebase Authentication lebih dulu, lalu masukkan UID-nya di sini.</p>
-      <div class="fgrid">
-        <div><label>UID Firebase</label><input name="uid" required></div>
-        <div><label>Nama</label><input name="name" required></div>
-        <div><label>Peran</label><select name="role"><option value="bendahara">Bendahara</option><option value="super_admin">Super Admin</option></select></div>
-      </div>
-      <button class="btn" style="margin-top:12px">Tambah Admin</button>
-    </form>` : ''}
-    <div class="card glass"><h3>Daftar Admin</h3>
-      ${admins.map(a => `<div class="prow"><div><b>${esc(a.name)}</b><small>${a.role === 'super_admin' ? 'Super Admin' : 'Bendahara'} · ${esc(a.id)}</small></div>
-        ${sup ? `<button class="link" data-act="delAdmin" data-id="${a.id}">Hapus</button>` : ''}</div>`).join('') || empty()}
-    </div>`;
-}
-
-function vHome() {
-  const m = S.c.members.find(x => x.id === S.user.memberId);
-  if (!m) return empty('Akun member tidak ditemukan');
-  const p = period(); const s = st();
-  const due = S.c.dues.find(d => d.memberId === m.id && d.period === p);
-  const bills = S.c.billings.filter(b => b.memberId === m.id)
-    .sort((a, b) => (sess(b.sessionId)?.date || '').localeCompare(sess(a.sessionId)?.date || ''));
-  const tunggak = S.c.dues.filter(d => d.memberId === m.id && d.status !== 'lunas').reduce((a, d) => a + (Number(d.amount) || 0), 0)
-    + bills.filter(b => b.status !== 'lunas').reduce((a, b) => a + billTotal(b), 0);
-  const proofBox = (kind, r, amount) => {
-    if (amount <= 0) return '';
-    if (r.status === 'belum_bayar') return `<form data-f="proof" data-k="${kind}" data-id="${r.id}" class="row" style="width:100%">
-      <input type="file" name="img" accept="image/*" required style="width:auto"><button class="btn">Unggah Bukti Transfer</button></form>`;
-    if (r.status === 'menunggu_verifikasi') return '<span class="pill warn">Bukti terkirim · Menunggu verifikasi</span>';
-    return '';
-  };
-  const pill = st => st === 'lunas' ? '<span class="pill ok">Lunas</span>' : st === 'menunggu_verifikasi' ? '<span class="pill warn">Menunggu</span>' : '<span class="pill due">Belum Bayar</span>';
-  const dueTxt = due ? pill(due.status) : '<span class="pill due">Belum ditagih</span>';
-  return `<h2>Halo, ${esc(m.nick || m.name)}</h2>
-    <div class="grid">
-      ${kpi('Iuran ' + monthLabel(p), dueTxt)}
-      ${kpi('Total Tunggakan', rp(tunggak))}
-    </div>
-    ${due && due.status !== 'lunas' ? `<div class="card glass"><h3>Iuran Bulan Ini · ${rp(due.amount)}</h3>${proofBox('due', due, due.amount)}</div>` : ''}
-    <div class="card glass"><h3>Riwayat Bola</h3>
-      ${bills.map(b => {
-        const se = sess(b.sessionId);
-        return `<div class="prow" style="flex-direction:column;align-items:flex-start">
-          <div style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px"><div><b>${shortDate(se?.date)}</b><small>${esc(se?.location || '')} · ${b.cocks || 0} bola · ${rp(billTotal(b))}</small></div><div>${pill(b.status)}</div></div>
-          ${proofBox('bill', b, billTotal(b))}
-        </div>`;
-      }).join('') || empty()}
-    </div>
-    <p class="muted">Rekening bendahara: ${esc(s.bankInfo || '-')}</p>`;
-}
-
-const views = () => isAdmin()
-  ? { dash: vDash, dues: vDues, sess: vSess, mem: vMem, kas: () => vKas(true), set: vSet }
-  : { home: vHome, kas: () => vKas(false) };
-const isAdmin = () => S.user?.kind === 'admin';
-
-// ===== Render =====
-function render() {
-  const app = $('#app');
-  if (!S.user) { app.innerHTML = vLogin(); return; }
-  const admin = isAdmin();
-  const map = views();
-  const nav = admin ? NAV_ADMIN : NAV_MEMBER;
-  if (!map[S.view]) S.view = Object.keys(map)[0];
-  const who = admin
-    ? `${esc(S.user.name)} · ${S.user.role === 'super_admin' ? 'Super Admin' : 'Bendahara'}`
-    : `Member · ${esc(S.user.name)}`;
-  const item = ([k, ic, l]) => `<button class="nav ${S.view === k ? 'on' : ''}" data-act="go" data-v="${k}">${ic}<span>${l}</span></button>`;
-  app.innerHTML = `
-    <aside class="side glass">
-      <div class="brand"><div class="b1">ShuttleKas</div><div class="b2">PB. Mutiara</div></div>
-      ${nav.map(item).join('')}
-    </aside>
-    <main class="main">
-      <header class="top glass">
-        <div class="brand"><div class="b1">ShuttleKas</div><div class="b2">PB. Mutiara</div></div>
-        <div class="who"><span>${who}</span><button class="link" data-act="logout">Keluar</button></div>
-      </header>
-      <section class="page">
-        ${IS_PREVIEW ? '<div class="badge">Mode Preview · data sementara di memori</div>' : ''}
-        ${map[S.view]()}
-      </section>
-    </main>
-    <nav class="bottom glass">${nav.map(item).join('')}</nav>`;
-}
-
-// ===== Laporan (Excel & PDF) =====
-function reportData(p) {
-  return {
-    'Rekap Iuran': S.c.dues.filter(d => d.period === p)
-      .map(d => ({ Anggota: mName(d.memberId), Status: d.status, Metode: d.method || '', Nominal: d.amount })),
-    'Rekap Bola': S.c.billings.filter(b => (sess(b.sessionId)?.date || '').startsWith(p))
-      .map(b => ({ Tanggal: sess(b.sessionId)?.date || '', Pemain: mName(b.memberId), Bola: b.cocks || 0, Tagihan: billTotal(b), Status: b.status })),
-    'Arus Kas': S.c.cashflow.filter(c => (c.date || '').startsWith(p))
-      .map(c => ({ Tanggal: c.date, Arah: c.flow, Kategori: CATS[c.category] || c.category, Jumlah: c.amount, Keterangan: c.desc }))
-  };
-}
-function exportXlsx() {
-  if (!window.XLSX) throw new Error('Library Excel belum termuat, cek koneksi');
-  const X = window.XLSX; const p = S.exp || period();
-  const wb = X.utils.book_new();
-  for (const [title, rows] of Object.entries(reportData(p))) {
-    const ws = X.utils.aoa_to_sheet([['ShuttleKas'], ['PB. Mutiara'], []]);
-    X.utils.sheet_add_json(ws, rows.length ? rows : [{ Info: 'Tidak ada data' }], { origin: 'A4' });
-    X.utils.book_append_sheet(wb, ws, title);
-  }
-  X.writeFile(wb, `ShuttleKas_${p}.xlsx`);
-}
-function exportPdf() {
-  if (!window.jspdf) throw new Error('Library PDF belum termuat, cek koneksi');
-  const p = S.exp || period();
-  const doc = new window.jspdf.jsPDF();
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text('ShuttleKas', 14, 16);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.text('PB. Mutiara', 14, 22);
-  doc.setFontSize(10); doc.text(`Laporan ${monthLabel(p)}`, 14, 30);
-  let y = 38;
-  for (const [title, rows] of Object.entries(reportData(p))) {
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(title, 14, y);
-    const head = rows.length ? Object.keys(rows[0]) : ['Info'];
-    const body = rows.length ? rows.map(r => Object.values(r)) : [['Tidak ada data']];
-    doc.autoTable({ startY: y + 4, head: [head], body, styles: { fontSize: 9 }, headStyles: { fillColor: [37, 99, 235] } });
-    y = doc.lastAutoTable.finalY + 12;
-  }
-  doc.save(`ShuttleKas_${p}.pdf`);
-}
-
-// ===== Salin rekap WhatsApp =====
-function waDues() {
-  const p = S.dp || period(); const s = st();
-  const members = S.c.members.filter(m => m.type === 'tetap' && m.status === 'aktif').sort(byName);
-  let total = 0;
-  const lines = members.map((m, i) => {
-    const d = S.c.dues.find(x => x.memberId === m.id && x.period === p);
-    if (d && d.status === 'lunas') total += Number(d.amount) || 0;
-    return `${i + 1}. ${m.nick || m.name} ${d ? statusTxt(d) : '⏳ Belum Ditagih'}`;
-  });
-  copy(`🏸 SHUTTLEKAS
-   PB. MUTIARA
-📅 IURAN MEMBER — ${monthLabel(p).toUpperCase()}
-💰 Nominal: ${rp(s.monthlyFee)} / Member
-
-📋 STATUS PEMBAYARAN:
-${lines.join('\n')}
-
-Total Terkumpul: ${rp(total)} / ${rp(s.monthlyFee * members.length)}
-Rekening Bendahara: ${s.bankInfo || '-'}`);
-}
-function waSess(sid) {
-  const s = sess(sid);
-  const bl = S.c.billings.filter(b => b.sessionId === sid)
-    .map(b => ({ b, m: S.c.members.find(x => x.id === b.memberId) })).filter(x => x.m).sort((a, b) => byName(a.m, b.m));
-  const total = bl.reduce((a, x) => a + billTotal(x.b), 0);
-  const lines = bl.map(({ b, m }, i) => `${i + 1}. ${m.nick || m.name}${m.type === 'tamu' ? ' (Tamu)' : ''} — ${b.cocks || 0} bola (${rp(billTotal(b))}) ${statusTxt(b)}`);
-  copy(`🏸 SHUTTLEKAS
-   PB. MUTIARA
-📅 REKAP BOLA — ${dateLabel(s.date).toUpperCase()}
-🎯 Tarif Bola: ${rp(st().cockPrice)} / bola (Member & Tamu)
-
-📋 RINCIAN PEMAIN:
-${lines.join('\n')}
-
-📦 Bola Fisik Terpakai: ${s.physical || 0} biji (Sisa stok: ${stockCount()} biji)
-💰 Total Tagihan Sesi: ${rp(total)}`);
-}
-
-async function genDues() {
-  const p = S.dp || period(); const s = st();
-  const ops = S.c.members.filter(m => m.type === 'tetap' && m.status === 'aktif' && !S.c.dues.some(d => d.id === `${p}_${m.id}`))
-    .map(m => ({ col: 'dues', id: `${p}_${m.id}`, data: { period: p, memberId: m.id, amount: s.monthlyFee, status: 'belum_bayar', method: '', proof: '' } }));
-  if (!ops.length) return toast('Tagihan bulan ini sudah lengkap');
-  await batch(ops);
-  toast(`${ops.length} tagihan dibuat`);
-}
-
-// ===== Aksi (klik) =====
-const actions = {
-  go: el => { S.view = el.dataset.v; S.sid = null; render(); },
-  ltab: el => { S.ltab = el.dataset.v; S.flash = ''; render(); },
-  mtab: el => { S.mtab = el.dataset.v; render(); },
-  logout: () => logout(),
-  openSess: el => { S.sid = el.dataset.id; render(); },
-  backSess: () => { S.sid = null; render(); },
-  doneSess: async el => { await put('sessions', el.dataset.id, { status: 'selesai' }); toast('Sesi ditandai selesai'); },
-  cock: async el => {
-    const b = S.c.billings.find(x => x.id === el.dataset.id); if (!b) return;
-    await batch(payOps('bill', b.id, { cocks: Math.max(0, (Number(b.cocks) || 0) + Number(el.dataset.d)) }));
-  },
-  genDues: () => genDues(),
-  waDues: () => waDues(),
-  waSess: el => waSess(el.dataset.id),
-  xlsx: () => exportXlsx(),
-  pdf: () => exportPdf(),
-  delMem: async el => {
-    const m = S.c.members.find(x => x.id === el.dataset.id); if (!m) return;
-    if (!confirm(`Hapus ${m.name}?`)) return;
-    await del('members', m.id);
-    if (m.authUid) await del('member_logins', m.authUid);
-    toast('Member dihapus');
-  },
-  delAdmin: async el => {
-    if (el.dataset.id === S.user.uid) throw new Error('Tidak bisa menghapus akun sendiri');
-    if (!confirm('Hapus admin ini?')) return;
-    await del('admins', el.dataset.id);
-  },
-  delKas: async el => { if (!confirm('Hapus catatan kas ini?')) return; await del('cashflow', el.dataset.id); },
-};
-
-// ===== Form (submit) =====
-const forms = {
-  'login-admin': f => loginAdmin(fld(f, 'email').value.trim(), fld(f, 'pw').value),
-  'login-member': f => loginMember(fld(f, 'u').value, fld(f, 'pw').value),
-  'new-session': async f => {
-    await put('sessions', uid(), { date: fld(f, 'date').value, time: fld(f, 'time').value, location: fld(f, 'location').value.trim(), notes: fld(f, 'notes').value.trim(), physical: 0, status: 'berlangsung' });
-    f.reset(); toast('Sesi dibuat');
-  },
-  'add-player': async f => {
-    const sid = f.dataset.id; const mid = fld(f, 'm').value;
-    if (!mid) throw new Error('Pilih pemain');
-    await put('billings', `${sid}_${mid}`, { sessionId: sid, memberId: mid, cocks: 0, price: st().cockPrice, extra: 0, status: 'belum_bayar', method: '', proof: '' });
-    toast('Pemain ditambahkan');
-  },
-  match: async f => {
-    const s = sess(f.dataset.id);
-    const n = Number(fld(f, 'n').value) || 0;
-    const ids = [1, 2, 3, 4].map(i => fld(f, 'p' + i).value).filter(Boolean);
-    if (!ids.length || n < 1) throw new Error('Pilih pemain dan isi jumlah bola');
-    if (new Set(ids).size !== ids.length) throw new Error('Pemain tidak boleh dipilih dua kali');
-    let ops = [];
-    for (const mid of ids) {
-      const b = S.c.billings.find(x => x.id === `${s.id}_${mid}`);
-      if (!b) throw new Error('Tambahkan pemain ke sesi dulu');
-      ops = ops.concat(payOps('bill', b.id, { cocks: (Number(b.cocks) || 0) + n }));
     }
-    ops.push({ col: 'shuttle_stock', id: uid(), data: { date: s.date, type: 'pakai_sesi', qty: -n, brand: '', price: 0, sessionId: s.id, notes: 'Gim: ' + ids.map(mName).join(', ') } });
-    ops.push({ col: 'sessions', id: s.id, data: { physical: IS_PREVIEW ? (Number(s.physical) || 0) + n : FM.increment(n) } });
-    await batch(ops);
-    f.reset(); toast(`${n} bola fisik dicatat untuk ${ids.length} pemain`);
-  },
-  slop: async f => {
-    const n = Math.max(1, Number(fld(f, 'slop').value) || 1);
-    await put('shuttle_stock', uid(), { date: today(), type: 'beli_slop', qty: n * SLOP, brand: fld(f, 'brand').value.trim(), price: Number(fld(f, 'price').value) || 0, sessionId: '', notes: `${n} slop` });
-    f.reset(); toast(`+${n * SLOP} biji stok`);
-  },
-  'kas-manual': async f => {
-    const amount = Number(fld(f, 'amount').value) || 0;
-    if (amount <= 0) throw new Error('Jumlah harus lebih dari 0');
-    await put('cashflow', uid(), { date: fld(f, 'date').value, flow: fld(f, 'flow').value, category: fld(f, 'category').value, amount, desc: fld(f, 'desc').value.trim(), ref: '' });
-    f.reset(); toast('Catatan kas disimpan');
-  },
-  'add-member': async f => {
-    const type = fld(f, 'type').value; const name = fld(f, 'name').value.trim();
-    if (!name) throw new Error('Nama wajib diisi');
-    const username = type === 'tetap' ? fld(f, 'username').value.trim().toLowerCase() : '';
-    const pw = type === 'tetap' ? fld(f, 'password').value : '';
-    if (type === 'tetap') {
-      if (!username || pw.length < 6) throw new Error('Username wajib dan password minimal 6 karakter');
-      if (S.c.members.some(m => m.username === username)) throw new Error('Username sudah dipakai');
-    }
-    const id = uid();
-    const authUid = type === 'tetap' ? await createMemberAuth(username, pw, id) : '';
-    await put('members', id, { name, nick: fld(f, 'nick').value.trim(), wa: fld(f, 'wa').value.trim(), type, status: fld(f, 'status').value, username, authUid });
-    f.reset(); toast('Member disimpan');
-  },
-  'reset-pw': async f => {
-    if (!IS_PREVIEW) throw new Error('Ganti password member melalui Firebase Console > Authentication');
-    const pw = fld(f, 'pw').value;
-    if (pw.length < 6) throw new Error('Password minimal 6 karakter');
-    f.reset(); toast('Password diperbarui (preview)');
-  },
-  settings: async f => {
-    if (!isSuper()) throw new Error('Hanya Super Admin');
-    await put('settings', 'club', { monthlyFee: Number(fld(f, 'fee').value) || 0, cockPrice: Number(fld(f, 'cock').value) || 0, bankInfo: fld(f, 'bank').value.trim() });
-    toast('Pengaturan disimpan');
-  },
-  admin: async f => {
-    if (!isSuper()) throw new Error('Hanya Super Admin');
-    const id = fld(f, 'uid').value.trim();
-    if (!id) throw new Error('UID wajib diisi');
-    await put('admins', id, { name: fld(f, 'name').value.trim(), role: fld(f, 'role').value });
-    f.reset(); toast('Admin ditambahkan');
-  },
-  proof: async f => {
-    const file = fld(f, 'img').files[0];
-    if (!file) throw new Error('Pilih gambar dulu');
-    const data = await compress(file);
-    await put(f.dataset.k === 'due' ? 'dues' : 'billings', f.dataset.id, { proof: data, status: 'menunggu_verifikasi' });
-    toast('Bukti terkirim, menunggu verifikasi');
-  }
-};
 
-// ===== Perubahan (change) =====
-const changes = {
-  dp: el => { S.dp = el.value; render(); },
-  df: el => { S.df = el.value; render(); },
-  exp: el => { S.exp = el.value; render(); },
-  pay: async el => {
-    const [status, method] = el.value.split(':');
-    await batch(payOps(el.dataset.k, el.dataset.id, { status, method: method || '' }));
-    toast('Status pembayaran diperbarui');
-  },
-  extra: async el => { await batch(payOps('bill', el.dataset.id, { extra: Math.max(0, Number(el.value) || 0) })); },
-  mstatus: async el => { await put('members', el.dataset.id, { status: el.value }); }
-};
-
-// ===== Event delegation =====
-async function run(fn) {
-  try { await fn(); } catch (e) { toast(friendlyErr(e)); console.error(e); }
-}
-document.addEventListener('click', e => {
-  const el = e.target.closest('[data-act]');
-  if (!el || !actions[el.dataset.act]) return;
-  run(() => actions[el.dataset.act](el));
-});
-document.addEventListener('submit', e => {
-  const f = e.target;
-  if (!f.dataset.f || !forms[f.dataset.f]) return;
-  e.preventDefault();
-  run(() => forms[f.dataset.f](f));
-});
-document.addEventListener('change', e => {
-  const el = e.target;
-  if (!el.dataset.f || !changes[el.dataset.f]) return;
-  run(() => changes[el.dataset.f](el));
-});
-
-// ===== Inisialisasi =====
-if (!IS_PREVIEW) {
-  AM.onAuthStateChanged(AUTH, async u => {
-    stopWatchers();
-    if (!u) { S.user = null; return render(); }
-    const d = await FM.getDoc(FM.doc(DB, 'admins', u.uid));
-    if (d.exists()) {
-      S.user = { kind: 'admin', uid: u.uid, name: d.data().name || u.email, role: d.data().role };
-      S.view = 'dash'; S.flash = '';
-      COLS.forEach(watch);
-      return render();
-    }
-    const ml = await FM.getDoc(FM.doc(DB, 'member_logins', u.uid));
-    if (ml.exists()) {
-      const L = ml.data();
-      S.user = { kind: 'member', memberId: L.memberId, name: L.username || u.email };
-      S.view = 'home'; S.flash = '';
-      COLS.filter(c => c !== 'admins').forEach(watch);
-      return render();
-    }
-    S.flash = 'Akun ini belum terdaftar.';
-    await AM.signOut(AUTH);
-  });
-}
-
-// Self-check ringan (mode preview)
-if (IS_PREVIEW) {
-  console.assert(rp(100000) === 'Rp100.000', 'Format rupiah');
-  console.assert(rp(-86000) === '-Rp86.000', 'Format rupiah negatif');
-  console.assert(billTotal({ cocks: 4, price: 4000, extra: 0 }) === 16000, 'Hitung tagihan bola');
-}
-
-// PWA: service worker dibuat dinamis dari Blob
-if ('serviceWorker' in navigator) {
-  try {
-    const swUrl = URL.createObjectURL(new Blob(['self.addEventListener("fetch",()=>{});'], { type: 'text/javascript' }));
-    navigator.serviceWorker.register(swUrl).catch(() => {});
-  } catch (e) { /* PWA opsional */ }
-}
-
-render();
-</script>
-</body>
-</html>
+    function vDash() {
+      const p = period();
+      const bal = cashBal();
+      const tetap = S.c.members.filter(m => m.type === 'tetap' && m.status === 'aktif');
+      const lunas = S.c.dues.filter(d => d.period === p && d.status === 'lunas').length;
+      const pct = tetap.length ? Math.round((lunas / tetap.length) * 100) : 0;
+      const openBills = S.c.billings.filter(b => b.status !== 'lunas');
+      const tunggak = openBills.reduce((a, b) => a + billTotal(b), 0);
+      const tunggakMem = new Set(openBills.map(b => b.memberId)).size;
+      const stok = stockCount();
+      const d0 = new Date(p + '-01T00:00');
+      const months = Array.from({ length: 6 }, (_, i) => {
+        const dt = new Date(d0.getFullYear(), d0.getMonth() - (5 - i), 1);
+        const ym = dt.toISOString().slice(0, 7);
+        const rows = S.c.cashflow.filter(c => (c.date || '').startsWith(ym));
+        return {
+          lbl: dt.toLocaleDateString('id-ID', { month: 'short' }),
+          in: rows.filter(c => c.flow === 'masuk').reduce((a, c) => a + Number(c.amount || 0), 0),
+          out: rows.filter(c => c.flow === 'keluar').reduce((a, c) => a + Number(c.amount || 0), 0)
+        };
+      });
+      const sessBars = [...S.c.sessions].sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(-6)
+        .map((s, i) => ({
+          lbl: `Sesi ${i + 1}`,
+          v: Number(s.physical) || S.c.billings.filter(b => b.sessionId === s.id).reduce((a, b) => a + (Number(b.cocks) || 0), 0)
+        }));
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ShuttleKas — PB. Mutiara</title>
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href='data:application/manifest+json,{"name":"ShuttleKas PB. Mutiara","short_name":"ShuttleKas","start_url":".","display":"standalone","background_color":"%23ffffff","theme_color":"%23059669","icons":[{"src":"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='teal'/><text x='50' y='64' font-size='42' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>SK</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable
