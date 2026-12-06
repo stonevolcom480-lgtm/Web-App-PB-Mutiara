@@ -1078,14 +1078,690 @@
           lbl: `Sesi ${i + 1}`,
           v: Number(s.physical) || S.c.billings.filter(b => b.sessionId === s.id).reduce((a, b) => a + (Number(b.cocks) || 0), 0)
         }));
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ShuttleKas — PB. Mutiara</title>
-<meta name="theme-color" content="#2563eb">
-<link rel="manifest" href='data:application/manifest+json,{"name":"ShuttleKas PB. Mutiara","short_name":"ShuttleKas","start_url":".","display":"standalone","background_color":"%23ffffff","theme_color":"%23059669","icons":[{"src":"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='teal'/><text x='50' y='64' font-size='42' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>SK</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable
+      const recent = [
+        ...S.c.billings.map(b => ({ name: mName(b.memberId), amt: billTotal(b), st: b.status })),
+        ...S.c.dues.map(d => ({ name: mName(d.memberId), amt: Number(d.amount) || 0, st: d.status }))
+      ].slice(0, 5);
+      const rPill = st => st === 'lunas' ? '<span class="pill ok">Lunas</span>' : st === 'menunggu_verifikasi' ? '<span class="pill warn">Menunggu</span>' : '<span class="pill due">Tunggakan</span>';
+      const r = 42, circ = 2 * Math.PI * r, dash = (pct / 100) * circ;
+
+      return `<div class="dash-head">
+      <h2>Dashboard</h2>
+      <div class="row">
+        <button class="btn" data-act="go" data-v="sess">+ Sesi Main Baru</button>
+        <button class="btn ghost" data-act="go" data-v="dues">Cek Iuran Bulan Ini</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card glass kpi">
+        <div class="kpi-top"><div><small>Saldo Kas</small><b class="${bal < 0 ? 'out' : ''}">${rp(bal)}</b></div><div class="kpi-ic ${bal < 0 ? 'r' : 'b'}">${IC.dues}</div></div>
+        <div class="kpi-sub">${bal < 0 ? 'Defisit kas saat ini' : 'Kas tersedia'}</div>
+      </div>
+      <div class="card glass kpi">
+        <div class="kpi-top"><div><small>Iuran ${monthLabel(p)}</small><b>${lunas} / ${tetap.length} Member Lunas</b></div><div class="kpi-ic b">${IC.mem}</div></div>
+        <div class="pbar"><span style="width:${pct}%"></span></div>
+      </div>
+      <div class="card glass kpi">
+        <div class="kpi-top"><div><small>Tunggakan Bola</small><b>${rp(tunggak)}</b></div><div class="kpi-ic g">${IC.kas}</div></div>
+        <div class="kpi-sub">Dari ${tunggakMem} member</div>
+      </div>
+      <div class="card glass kpi">
+        <div class="kpi-top"><div><small>Sisa Stok Bola</small><b>${stok} biji · ≈ ${Math.floor(stok / SLOP)} slop</b></div><div class="kpi-ic g">${IC.sess}</div></div>
+        <div class="kpi-sub"><span class="pill ${stok < SLOP ? 'warn' : 'ok'}">${stok < SLOP ? 'Stok menipis' : 'Stok aman'}</span></div>
+      </div>
+    </div>
+    <div class="dgrid2">
+      <div class="card glass">
+        <div class="chart-head">
+          <h3>Arus Kas Bulanan</h3>
+          <div class="legend"><span><i class="dot" style="background:var(--p)"></i>Pemasukan</span><span><i class="dot" style="background:var(--r)"></i>Pengeluaran</span></div>
+        </div>
+        ${svgCashChart(months)}
+      </div>
+      <div class="card glass">
+        <div class="chart-head"><h3>Status Iuran Bulan Ini</h3></div>
+        <div class="donut-wrap">
+          <svg width="116" height="116" viewBox="0 0 116 116">
+            <circle cx="58" cy="58" r="${r}" fill="none" stroke="#e5e7eb" stroke-width="12"/>
+            <circle cx="58" cy="58" r="${r}" fill="none" stroke="#2563eb" stroke-width="12" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 58 58)"/>
+            <text x="58" y="56" text-anchor="middle" font-size="18" font-weight="700" fill="#111827">${pct}%</text>
+            <text x="58" y="71" text-anchor="middle" font-size="11" fill="#6b7280">Lunas</text>
+          </svg>
+          <div class="legend" style="margin-top:8px"><span><i class="dot" style="background:var(--p)"></i>Lunas</span><span><i class="dot" style="background:#d1d5db"></i>Belum Lunas</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="dgrid3">
+      <div class="card glass">
+        <div class="chart-head"><h3>Pemakaian Bola per Sesi</h3></div>
+        ${svgBarChart(sessBars)}
+      </div>
+      <div class="card glass">
+        <div class="chart-head"><h3>Aktivitas &amp; Tunggakan Terbaru</h3></div>
+        ${recent.map(x => `<div class="prow"><span>${esc(x.name)}</span><div class="row"><b>${rp(x.amt)}</b>${rPill(x.st)}</div></div>`).join('') || empty()}
+      </div>
+    </div>`;
+    }
+
+    function vDues() {
+      const p = S.dp || period();
+      const s = st();
+      const rows = S.c.members.filter(m => m.type === 'tetap' && m.status === 'aktif').sort(byName)
+        .map(m => ({ m, d: S.c.dues.find(x => x.memberId === m.id && x.period === p) }))
+        .filter(r => S.df === 'semua' || (r.d ? r.d.status : 'none') === S.df);
+      return `<h2>Iuran Bulanan</h2>
+    <div class="card glass">
+      <div class="row">
+        <input type="month" value="${p}" data-f="dp" style="width:auto">
+        <select data-f="df" style="width:auto">
+          ${[['semua', 'Semua'], ['belum_bayar', 'Belum Bayar'], ['menunggu_verifikasi', 'Menunggu Verifikasi'], ['lunas', 'Lunas'], ['none', 'Belum Ditagih']]
+          .map(([v, l]) => `<option value="${v}" ${S.df === v ? 'selected' : ''}>${l}</option>`).join('')}
+        </select>
+        <button class="btn" data-act="genDues">Generate Tagihan</button>
+        <button class="btn ghost" data-act="waDues">Salin Rekap WA</button>
+      </div>
+    </div>
+    <div class="card glass">
+      ${rows.map(({ m, d }) => `
+        <div class="prow">
+          <div><b>${esc(m.name)}</b><small>${esc(m.wa || '')}</small></div>
+          <div class="row">
+            ${d ? `<select data-f="pay" data-k="due" data-id="${d.id}">${payOpts(payCur(d))}</select>` : '<small class="muted">Belum ditagih</small>'}
+            <b>${rp(d ? d.amount : s.monthlyFee)}</b>
+          </div>
+          ${d?.proof ? `<details style="width:100%"><summary>Lihat bukti transfer</summary><img class="proof" src="${d.proof}" alt="Bukti"></details>` : ''}
+        </div>`).join('') || empty()}
+    </div>`;
+    }
+
+    function vSess() {
+      if (S.sid && sess(S.sid)) return vSessDetail(sess(S.sid));
+      S.sid = null;
+      const list = [...S.c.sessions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      return `<h2>Sesi Main</h2>
+    <form class="card glass" data-f="new-session">
+      <h3>Buat Sesi Baru</h3>
+      <div class="fgrid">
+        <div><label>Tanggal</label><input type="date" name="date" value="${today()}" required></div>
+        <div><label>Jam</label><input type="time" name="time" value="19:00"></div>
+        <div><label>Lokasi GOR</label><input name="location" required></div>
+        <div><label>Catatan</label><input name="notes"></div>
+      </div>
+      <button class="btn" style="margin-top:12px">Buat Sesi</button>
+    </form>
+    ${list.map(s => `<button class="card glass item" data-act="openSess" data-id="${s.id}">
+      <b>${dateLabel(s.date)} · ${esc(s.time || '')}</b>
+      <span>${esc(s.location)} — ${s.status === 'selesai' ? 'Selesai' : 'Berlangsung'}</span>
+    </button>`).join('') || empty()}`;
+    }
+
+    function vSessDetail(s) {
+      const bl = S.c.billings.filter(b => b.sessionId === s.id);
+      const players = bl.map(b => ({ b, m: S.c.members.find(x => x.id === b.memberId) }))
+        .filter(x => x.m).sort((a, b) => byName(a.m, b.m));
+      const cands = S.c.members.filter(m => m.status === 'aktif' && !bl.some(b => b.memberId === m.id)).sort(byName);
+      const total = bl.reduce((a, b) => a + billTotal(b), 0);
+      const opt = arr => arr.map(m => `<option value="${m.id}">${esc(m.name)}${m.type === 'tamu' ? ' (Tamu)' : ''}</option>`).join('');
+      return `
+    <button class="link" data-act="backSess">← Semua sesi</button>
+    <h2>${dateLabel(s.date)} · ${esc(s.location)}</h2>
+    <p class="muted">Jam ${esc(s.time || '-')} ${s.notes ? '· ' + esc(s.notes) : ''}</p>
+    <div class="grid">
+      ${kpi('Total Tagihan Sesi', rp(total))}
+      ${kpi('Bola Fisik Terpakai', `${s.physical || 0} biji`)}
+      ${kpi('Sisa Stok Bola', `${stockCount()} biji`)}
+    </div>
+    <div class="card glass">
+      <h3>Hadir & Counter Bola</h3>
+      <form class="row" data-f="add-player" data-id="${s.id}">
+        <select name="m" required style="flex:1">${opt(cands) || '<option value="">Semua sudah hadir</option>'}</select>
+        <button class="btn">+ Tambah Pemain</button>
+      </form>
+      ${players.map(({ b, m }) => `
+        <div class="prow">
+          <div><b>${esc(m.nick || m.name)}</b>${m.type === 'tamu' ? '<span class="tag">Tamu</span>' : ''}<small>${rp(billTotal(b))}</small></div>
+          <div class="ctr">
+            <button data-act="cock" data-id="${b.id}" data-d="-1">−</button>
+            <b>${b.cocks || 0}</b>
+            <button data-act="cock" data-id="${b.id}" data-d="1">+</button>
+          </div>
+          <input type="number" min="0" value="${b.extra || 0}" data-f="extra" data-id="${b.id}" title="Biaya tambahan (Rp)" style="width:120px">
+          <select data-f="pay" data-k="bill" data-id="${b.id}" style="width:auto">${payOpts(payCur(b))}</select>
+        </div>`).join('') || empty('Belum ada pemain hadir')}
+    </div>
+    ${players.length ? `
+    <form class="card glass" data-f="match" data-id="${s.id}">
+      <h3>Input Per Pertandingan</h3>
+      <p class="muted">Pilih pemain dalam satu gim dan jumlah bola fisik yang terpakai. Setiap pemain bertambah bola, stok berkurang.</p>
+      <div class="fgrid">
+        ${[1, 2, 3, 4].map(i => `<select name="p${i}"><option value="">Pemain ${i}</option>${players.map(({ m }) => `<option value="${m.id}">${esc(m.nick || m.name)}</option>`).join('')}</select>`).join('')}
+        <input type="number" name="n" min="1" placeholder="Bola fisik terpakai" required>
+      </div>
+      <button class="btn" style="margin-top:12px">Catat Gim</button>
+    </form>` : ''}
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" data-act="waSess" data-id="${s.id}">Salin Rekap Bola WA</button>
+      ${s.status !== 'selesai' ? `<button class="btn ghost" data-act="doneSess" data-id="${s.id}">Tandai Selesai</button>` : ''}
+    </div>`;
+    }
+
+    function memRow(m) {
+      const duesOpen = S.c.dues.filter(d => d.memberId === m.id && d.status !== 'lunas').reduce((a, d) => a + (Number(d.amount) || 0), 0);
+      const bills = S.c.billings.filter(b => b.memberId === m.id);
+      const bola = bills.filter(b => b.status !== 'lunas').reduce((a, b) => a + billTotal(b), 0);
+      const sup = isSuper();
+      const ml = sup && m.type === 'tetap' ? findMemberLogin(m) : null;
+      const vis = !!S.pwVis[m.id];
+      return `<div class="card glass">
+    <div class="prow" style="border:0;padding:0">
+      <div><b>${esc(m.name)}</b> ${m.nick && m.nick !== m.name ? `<small>(${esc(m.nick)})</small>` : ''}
+        <small>${esc(m.wa || '-')}${m.username ? ' · login: ' + esc(m.username) : ''}</small></div>
+      <select data-f="mstatus" data-id="${m.id}" style="width:auto">
+        ${[['aktif', 'Aktif'], ['cuti', 'Cuti'], ['nonaktif', 'Non-Aktif']].map(([v, l]) => `<option value="${v}" ${m.status === v ? 'selected' : ''}>${l}</option>`).join('')}
+      </select>
+    </div>
+    <div class="muted" style="font-size:13px;margin:6px 0">Tunggakan iuran ${rp(duesOpen)} · Tunggakan bola ${rp(bola)} · Kehadiran ${bills.length} sesi</div>
+    ${sup && m.type === 'tetap' && m.username ? `<div class="row" style="margin:6px 0">
+      <span class="muted">Password: <b>${ml?.pass ? (vis ? esc(ml.pass) : '••••••••') : 'Belum tersimpan (akun lama)'}</b></span>
+      ${ml?.pass ? `<button class="link" data-act="togglePw" data-id="${m.id}">${vis ? 'Sembunyikan' : 'Lihat'}</button>` : ''}
+    </div>` : ''}
+    <div class="row">
+      ${sup && m.type === 'tetap' ? `<form class="row" data-f="reset-pw" data-id="${m.id}">
+        <input name="pw" type="password" placeholder="Password baru" style="width:170px"><button class="btn ghost">Ganti Password</button></form>` : ''}
+      ${sup && m.type === 'tetap' && (m.username || ml) ? `<button class="btn danger" data-act="delPw" data-id="${m.id}">Hapus Password</button>` : ''}
+      ${sup ? `<button class="btn danger" data-act="delMem" data-id="${m.id}">Hapus</button>` : ''}
+    </div>
+  </div>`;
+    }
+
+    function vMem() {
+      const t = S.mtab;
+      const list = S.c.members.filter(m => m.type === t).sort(byName);
+      return `<h2>Member & Tamu</h2>
+    <div class="seg">
+      <button class="${t === 'tetap' ? 'on' : ''}" data-act="mtab" data-v="tetap">Member Tetap</button>
+      <button class="${t === 'tamu' ? 'on' : ''}" data-act="mtab" data-v="tamu">Pemain Tamu</button>
+    </div>
+    <form class="card glass" data-f="add-member">
+      <h3>Tambah ${t === 'tetap' ? 'Member Tetap' : 'Pemain Tamu'}</h3>
+      <input type="hidden" name="type" value="${t}">
+      <div class="fgrid">
+        <div><label>Nama Lengkap</label><input name="name" required></div>
+        <div><label>Nama Panggilan</label><input name="nick"></div>
+        <div><label>Nomor WhatsApp</label><input name="wa" inputmode="tel"></div>
+        <div><label>Status</label><select name="status"><option value="aktif">Aktif</option><option value="cuti">Cuti</option><option value="nonaktif">Non-Aktif</option></select></div>
+        ${t === 'tetap' ? `<div><label>Username login</label><input name="username" required></div>
+        <div><label>Password awal (min. 6)</label><input name="password" type="password" required></div>` : ''}
+      </div>
+      <button class="btn" style="margin-top:12px">Simpan</button>
+    </form>
+    ${list.map(memRow).join('') || empty()}`;
+    }
+
+    function vKas(admin) {
+      const p = S.exp || period();
+      const rows = [...S.c.cashflow].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const stok = [...S.c.shuttle_stock].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      return `<h2>${admin ? 'Stok Bola & Buku Kas' : 'Buku Kas'}</h2>
+    <div class="grid">${kpi('Saldo Kas', rp(cashBal()))}${kpi('Sisa Stok Bola', `${stockCount()} biji`)}</div>
+    ${admin ? `
+    <form class="card glass" data-f="slop">
+      <h3>Catat Pembelian Bola (1 slop = ${SLOP} biji)</h3>
+      <div class="fgrid">
+        <div><label>Merek</label><input name="brand"></div>
+        <div><label>Jumlah slop</label><input name="slop" type="number" min="1" value="1"></div>
+        <div><label>Harga beli (Rp)</label><input name="price" type="number" min="0" value="0"></div>
+      </div>
+      <button class="btn" style="margin-top:12px">Tambah Stok</button>
+    </form>
+    <div class="card glass"><h3>Riwayat Stok</h3>
+      ${stok.map(s => `<div class="prow"><div><b>${shortDate(s.date)}</b><small>${s.type === 'beli_slop' ? 'Beli slop ' + esc(s.brand || '') + ' · ' + rp(s.price) : 'Dipakai sesi · ' + esc(s.notes || '')}</small></div><b class="${s.qty >= 0 ? 'in' : 'out'}">${s.qty >= 0 ? '+' : ''}${s.qty} biji</b></div>`).join('') || empty()}
+    </div>` : ''}
+    <div class="card glass">
+      ${admin ? `
+      <form data-f="kas-manual">
+        <h3>Catat Manual</h3>
+        <div class="fgrid">
+          <div><label>Tanggal</label><input type="date" name="date" value="${today()}" required></div>
+          <div><label>Arah</label><select name="flow"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select></div>
+          <div><label>Kategori</label><select name="category">${Object.entries(CATS).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></div>
+          <div><label>Jumlah (Rp)</label><input name="amount" type="number" min="1" required></div>
+          <div><label>Keterangan</label><input name="desc" required></div>
+        </div>
+        <button class="btn" style="margin-top:12px">Simpan</button>
+      </form>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">` : ''}
+      <h3>Buku Kas</h3>
+      ${admin ? `<div class="row" style="margin-bottom:10px">
+        <input type="month" value="${p}" data-f="exp" style="width:auto">
+        <button class="btn ghost" data-act="xlsx">Ekspor Excel</button>
+        <button class="btn ghost" data-act="pdf">Ekspor PDF</button></div>` : ''}
+      <div class="tablewrap"><table>
+        <thead><tr><th>Tanggal</th><th>Arah</th><th>Kategori</th><th>Keterangan</th><th>Jumlah</th>${admin ? '<th></th>' : ''}</tr></thead>
+        <tbody>${rows.map(r => `<tr>
+          <td>${shortDate(r.date)}</td>
+          <td>${r.flow === 'masuk' ? 'Masuk' : 'Keluar'}</td>
+          <td>${esc(CATS[r.category] || r.category)}</td>
+          <td>${esc(r.desc)}</td>
+          <td class="${r.flow === 'masuk' ? 'in' : 'out'}">${r.flow === 'masuk' ? '+' : '−'}${rp(r.amount)}</td>
+          ${admin ? `<td>${isManual(r) && isSuper() ? `<button class="link" data-act="delKas" data-id="${r.id}">Hapus</button>` : ''}</td>` : ''}
+        </tr>`).join('') || `<tr><td colspan="6">Belum ada catatan</td></tr>`}</tbody>
+      </table></div>
+    </div>`;
+    }
+
+    function vSet() {
+      const s = st(); const sup = isSuper();
+      const admins = [...S.c.admins].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      const dis = sup ? '' : 'disabled';
+      return `<h2>Pengaturan</h2>
+    <form class="card glass" data-f="settings">
+      <h3>Pengaturan Klub</h3>
+      <p class="muted">ShuttleKas — PB. Mutiara</p>
+      <div class="fgrid">
+        <div><label>Nominal Iuran Bulanan (Rp)</label><input name="fee" type="number" value="${s.monthlyFee}" ${dis}></div>
+        <div><label>Tarif per Bola (Rp)</label><input name="cock" type="number" value="${s.cockPrice}" ${dis}></div>
+        <div style="grid-column:1/-1"><label>Info Rekening / QRIS</label><input name="bank" value="${esc(s.bankInfo)}" ${dis}></div>
+      </div>
+      ${sup ? '<button class="btn" style="margin-top:12px">Simpan Pengaturan</button>' : '<small class="muted">Hanya Super Admin yang bisa mengubah pengaturan.</small>'}
+    </form>
+    ${sup ? `<form class="card glass" data-f="admin">
+      <h3>Tambah Admin</h3>
+      <p class="muted">Buat akun di Firebase Authentication lebih dulu, lalu masukkan UID-nya di sini.</p>
+      <div class="fgrid">
+        <div><label>UID Firebase</label><input name="uid" required></div>
+        <div><label>Nama</label><input name="name" required></div>
+        <div><label>Peran</label><select name="role"><option value="bendahara">Bendahara</option><option value="super_admin">Super Admin</option></select></div>
+      </div>
+      <button class="btn" style="margin-top:12px">Tambah Admin</button>
+    </form>` : ''}
+    <div class="card glass"><h3>Daftar Admin</h3>
+      ${admins.map(a => `<div class="prow"><div><b>${esc(a.name)}</b><small>${a.role === 'super_admin' ? 'Super Admin' : 'Bendahara'} · ${esc(a.id)}</small></div>
+        ${sup ? `<button class="link" data-act="delAdmin" data-id="${a.id}">Hapus</button>` : ''}</div>`).join('') || empty()}
+    </div>`;
+    }
+
+    function vHome() {
+      const m = S.c.members.find(x => x.id === S.user.memberId);
+      if (!m) return empty('Akun member tidak ditemukan');
+      const p = period(); const s = st();
+      const due = S.c.dues.find(d => d.memberId === m.id && d.period === p);
+      const bills = S.c.billings.filter(b => b.memberId === m.id)
+        .sort((a, b) => (sess(b.sessionId)?.date || '').localeCompare(sess(a.sessionId)?.date || ''));
+      const tunggak = S.c.dues.filter(d => d.memberId === m.id && d.status !== 'lunas').reduce((a, d) => a + (Number(d.amount) || 0), 0)
+        + bills.filter(b => b.status !== 'lunas').reduce((a, b) => a + billTotal(b), 0);
+      const proofBox = (kind, r, amount) => {
+        if (amount <= 0) return '';
+        if (r.status === 'belum_bayar') return `<form data-f="proof" data-k="${kind}" data-id="${r.id}" class="row" style="width:100%">
+      <input type="file" name="img" accept="image/*" required style="width:auto"><button class="btn">Unggah Bukti Transfer</button></form>`;
+        if (r.status === 'menunggu_verifikasi') return '<span class="pill warn">Bukti terkirim · Menunggu verifikasi</span>';
+        return '';
+      };
+      const pill = st => st === 'lunas' ? '<span class="pill ok">Lunas</span>' : st === 'menunggu_verifikasi' ? '<span class="pill warn">Menunggu</span>' : '<span class="pill due">Belum Bayar</span>';
+      const dueTxt = due ? pill(due.status) : '<span class="pill due">Belum ditagih</span>';
+      return `<h2>Halo, ${esc(m.nick || m.name)}</h2>
+    <div class="grid">
+      ${kpi('Iuran ' + monthLabel(p), dueTxt)}
+      ${kpi('Total Tunggakan', rp(tunggak))}
+    </div>
+    ${due && due.status !== 'lunas' ? `<div class="card glass"><h3>Iuran Bulan Ini · ${rp(due.amount)}</h3>${proofBox('due', due, due.amount)}</div>` : ''}
+    <div class="card glass"><h3>Riwayat Bola</h3>
+      ${bills.map(b => {
+        const se = sess(b.sessionId);
+        return `<div class="prow" style="flex-direction:column;align-items:flex-start">
+          <div style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px"><div><b>${shortDate(se?.date)}</b><small>${esc(se?.location || '')} · ${b.cocks || 0} bola · ${rp(billTotal(b))}</small></div><div>${pill(b.status)}</div></div>
+          ${proofBox('bill', b, billTotal(b))}
+        </div>`;
+      }).join('') || empty()}
+    </div>
+    <p class="muted">Rekening bendahara: ${esc(s.bankInfo || '-')}</p>`;
+    }
+
+    const views = () => isAdmin()
+      ? { dash: vDash, dues: vDues, sess: vSess, mem: vMem, kas: () => vKas(true), set: vSet }
+      : { home: vHome, kas: () => vKas(false) };
+    const isAdmin = () => S.user?.kind === 'admin';
+
+    // ===== Render =====
+    function render() {
+      const app = $('#app');
+      if (!S.user) { app.innerHTML = vLogin(); return; }
+      const admin = isAdmin();
+      const map = views();
+      const nav = admin ? NAV_ADMIN : NAV_MEMBER;
+      if (!map[S.view]) S.view = Object.keys(map)[0];
+      const who = admin
+        ? `${esc(S.user.name)} · ${S.user.role === 'super_admin' ? 'Super Admin' : 'Bendahara'}`
+        : `Member · ${esc(S.user.name)}`;
+      const item = ([k, ic, l]) => `<button class="nav ${S.view === k ? 'on' : ''}" data-act="go" data-v="${k}">${ic}<span>${l}</span></button>`;
+      app.innerHTML = `
+    <aside class="side glass">
+      <div class="brand"><div class="b1">ShuttleKas</div><div class="b2">PB. Mutiara</div></div>
+      ${nav.map(item).join('')}
+    </aside>
+    <main class="main">
+      <header class="top glass">
+        <div class="brand"><div class="b1">ShuttleKas</div><div class="b2">PB. Mutiara</div></div>
+        <div class="who"><span>${who}</span><button class="link" data-act="logout">Keluar</button></div>
+      </header>
+      <section class="page">
+        ${IS_PREVIEW ? '<div class="badge">Mode Preview · data sementara di memori</div>' : ''}
+        ${map[S.view]()}
+      </section>
+    </main>
+    <nav class="bottom glass">${nav.map(item).join('')}</nav>`;
+    }
+
+    // ===== Laporan (Excel & PDF) =====
+    function reportData(p) {
+      return {
+        'Rekap Iuran': S.c.dues.filter(d => d.period === p)
+          .map(d => ({ Anggota: mName(d.memberId), Status: d.status, Metode: d.method || '', Nominal: d.amount })),
+        'Rekap Bola': S.c.billings.filter(b => (sess(b.sessionId)?.date || '').startsWith(p))
+          .map(b => ({ Tanggal: sess(b.sessionId)?.date || '', Pemain: mName(b.memberId), Bola: b.cocks || 0, Tagihan: billTotal(b), Status: b.status })),
+        'Arus Kas': S.c.cashflow.filter(c => (c.date || '').startsWith(p))
+          .map(c => ({ Tanggal: c.date, Arah: c.flow, Kategori: CATS[c.category] || c.category, Jumlah: c.amount, Keterangan: c.desc }))
+      };
+    }
+    function exportXlsx() {
+      if (!window.XLSX) throw new Error('Library Excel belum termuat, cek koneksi');
+      const X = window.XLSX; const p = S.exp || period();
+      const wb = X.utils.book_new();
+      for (const [title, rows] of Object.entries(reportData(p))) {
+        const ws = X.utils.aoa_to_sheet([['ShuttleKas'], ['PB. Mutiara'], []]);
+        X.utils.sheet_add_json(ws, rows.length ? rows : [{ Info: 'Tidak ada data' }], { origin: 'A4' });
+        X.utils.book_append_sheet(wb, ws, title);
+      }
+      X.writeFile(wb, `ShuttleKas_${p}.xlsx`);
+    }
+    function exportPdf() {
+      if (!window.jspdf) throw new Error('Library PDF belum termuat, cek koneksi');
+      const p = S.exp || period();
+      const doc = new window.jspdf.jsPDF();
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text('ShuttleKas', 14, 16);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.text('PB. Mutiara', 14, 22);
+      doc.setFontSize(10); doc.text(`Laporan ${monthLabel(p)}`, 14, 30);
+      let y = 38;
+      for (const [title, rows] of Object.entries(reportData(p))) {
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(title, 14, y);
+        const head = rows.length ? Object.keys(rows[0]) : ['Info'];
+        const body = rows.length ? rows.map(r => Object.values(r)) : [['Tidak ada data']];
+        doc.autoTable({ startY: y + 4, head: [head], body, styles: { fontSize: 9 }, headStyles: { fillColor: [37, 99, 235] } });
+        y = doc.lastAutoTable.finalY + 12;
+      }
+      doc.save(`ShuttleKas_${p}.pdf`);
+    }
+
+    // ===== Salin rekap WhatsApp =====
+    function waDues() {
+      const p = S.dp || period(); const s = st();
+      const members = S.c.members.filter(m => m.type === 'tetap' && m.status === 'aktif').sort(byName);
+      let total = 0;
+      const lines = members.map((m, i) => {
+        const d = S.c.dues.find(x => x.memberId === m.id && x.period === p);
+        if (d && d.status === 'lunas') total += Number(d.amount) || 0;
+        return `${i + 1}. ${m.nick || m.name} ${d ? statusTxt(d) : '⏳ Belum Ditagih'}`;
+      });
+      copy(`🏸 SHUTTLEKAS
+   PB. MUTIARA
+📅 IURAN MEMBER — ${monthLabel(p).toUpperCase()}
+💰 Nominal: ${rp(s.monthlyFee)} / Member
+
+📋 STATUS PEMBAYARAN:
+${lines.join('\n')}
+
+Total Terkumpul: ${rp(total)} / ${rp(s.monthlyFee * members.length)}
+Rekening Bendahara: ${s.bankInfo || '-'}`);
+    }
+    function waSess(sid) {
+      const s = sess(sid);
+      const bl = S.c.billings.filter(b => b.sessionId === sid)
+        .map(b => ({ b, m: S.c.members.find(x => x.id === b.memberId) })).filter(x => x.m).sort((a, b) => byName(a.m, b.m));
+      const total = bl.reduce((a, x) => a + billTotal(x.b), 0);
+      const lines = bl.map(({ b, m }, i) => `${i + 1}. ${m.nick || m.name}${m.type === 'tamu' ? ' (Tamu)' : ''} — ${b.cocks || 0} bola (${rp(billTotal(b))}) ${statusTxt(b)}`);
+      copy(`🏸 SHUTTLEKAS
+   PB. MUTIARA
+📅 REKAP BOLA — ${dateLabel(s.date).toUpperCase()}
+🎯 Tarif Bola: ${rp(st().cockPrice)} / bola (Member & Tamu)
+
+📋 RINCIAN PEMAIN:
+${lines.join('\n')}
+
+📦 Bola Fisik Terpakai: ${s.physical || 0} biji (Sisa stok: ${stockCount()} biji)
+💰 Total Tagihan Sesi: ${rp(total)}`);
+    }
+
+    async function genDues() {
+      const p = S.dp || period(); const s = st();
+      const ops = S.c.members.filter(m => m.type === 'tetap' && m.status === 'aktif' && !S.c.dues.some(d => d.id === `${p}_${m.id}`))
+        .map(m => ({ col: 'dues', id: `${p}_${m.id}`, data: { period: p, memberId: m.id, amount: s.monthlyFee, status: 'belum_bayar', method: '', proof: '' } }));
+      if (!ops.length) return toast('Tagihan bulan ini sudah lengkap');
+      await batch(ops);
+      toast(`${ops.length} tagihan dibuat`);
+    }
+
+    // ===== Aksi (klik) =====
+    const actions = {
+      go: el => { S.view = el.dataset.v; S.sid = null; render(); },
+      ltab: el => { S.ltab = el.dataset.v; S.flash = ''; render(); },
+      mtab: el => { S.mtab = el.dataset.v; render(); },
+      logout: () => logout(),
+      openSess: el => { S.sid = el.dataset.id; render(); },
+      backSess: () => { S.sid = null; render(); },
+      doneSess: async el => { await put('sessions', el.dataset.id, { status: 'selesai' }); toast('Sesi ditandai selesai'); },
+      cock: async el => {
+        const b = S.c.billings.find(x => x.id === el.dataset.id); if (!b) return;
+        await batch(payOps('bill', b.id, { cocks: Math.max(0, (Number(b.cocks) || 0) + Number(el.dataset.d)) }));
+      },
+      genDues: () => genDues(),
+      waDues: () => waDues(),
+      waSess: el => waSess(el.dataset.id),
+      xlsx: () => exportXlsx(),
+      pdf: () => exportPdf(),
+      togglePw: el => { S.pwVis[el.dataset.id] = !S.pwVis[el.dataset.id]; render(); },
+      delPw: async el => {
+        if (!isSuper()) throw new Error('Hanya Super Admin');
+        const m = S.c.members.find(x => x.id === el.dataset.id); if (!m) return;
+        if (!confirm(`Hapus akses password untuk ${m.name}?`)) return;
+        const ml = findMemberLogin(m);
+        if (!IS_PREVIEW && ml?.pass && m.username) {
+          await AM.signInWithEmailAndPassword(SEC_AUTH, memberEmail(m.username), ml.pass);
+          await AM.deleteUser(SEC_AUTH.currentUser);
+          await AM.signOut(SEC_AUTH);
+        }
+        if (ml) await del('member_logins', ml.id);
+        await put('members', m.id, { username: '', authUid: '' });
+        delete S.pwVis[m.id];
+        toast('Akses password dihapus');
+      },
+      delMem: async el => {
+        const m = S.c.members.find(x => x.id === el.dataset.id); if (!m) return;
+        if (!confirm(`Hapus ${m.name}?`)) return;
+        await del('members', m.id);
+        if (m.authUid) await del('member_logins', m.authUid);
+        toast('Member dihapus');
+      },
+      delAdmin: async el => {
+        if (el.dataset.id === S.user.uid) throw new Error('Tidak bisa menghapus akun sendiri');
+        if (!confirm('Hapus admin ini?')) return;
+        await del('admins', el.dataset.id);
+      },
+      delKas: async el => { if (!confirm('Hapus catatan kas ini?')) return; await del('cashflow', el.dataset.id); },
+    };
+
+    // ===== Form (submit) =====
+    const forms = {
+      'login-admin': f => loginAdmin(fld(f, 'email').value.trim(), fld(f, 'pw').value),
+      'login-member': f => loginMember(fld(f, 'u').value, fld(f, 'pw').value),
+      'new-session': async f => {
+        await put('sessions', uid(), { date: fld(f, 'date').value, time: fld(f, 'time').value, location: fld(f, 'location').value.trim(), notes: fld(f, 'notes').value.trim(), physical: 0, status: 'berlangsung' });
+        f.reset(); toast('Sesi dibuat');
+      },
+      'add-player': async f => {
+        const sid = f.dataset.id; const mid = fld(f, 'm').value;
+        if (!mid) throw new Error('Pilih pemain');
+        await put('billings', `${sid}_${mid}`, { sessionId: sid, memberId: mid, cocks: 0, price: st().cockPrice, extra: 0, status: 'belum_bayar', method: '', proof: '' });
+        toast('Pemain ditambahkan');
+      },
+      match: async f => {
+        const s = sess(f.dataset.id);
+        const n = Number(fld(f, 'n').value) || 0;
+        const ids = [1, 2, 3, 4].map(i => fld(f, 'p' + i).value).filter(Boolean);
+        if (!ids.length || n < 1) throw new Error('Pilih pemain dan isi jumlah bola');
+        if (new Set(ids).size !== ids.length) throw new Error('Pemain tidak boleh dipilih dua kali');
+        let ops = [];
+        for (const mid of ids) {
+          const b = S.c.billings.find(x => x.id === `${s.id}_${mid}`);
+          if (!b) throw new Error('Tambahkan pemain ke sesi dulu');
+          ops = ops.concat(payOps('bill', b.id, { cocks: (Number(b.cocks) || 0) + n }));
+        }
+        ops.push({ col: 'shuttle_stock', id: uid(), data: { date: s.date, type: 'pakai_sesi', qty: -n, brand: '', price: 0, sessionId: s.id, notes: 'Gim: ' + ids.map(mName).join(', ') } });
+        ops.push({ col: 'sessions', id: s.id, data: { physical: IS_PREVIEW ? (Number(s.physical) || 0) + n : FM.increment(n) } });
+        await batch(ops);
+        f.reset(); toast(`${n} bola fisik dicatat untuk ${ids.length} pemain`);
+      },
+      slop: async f => {
+        const n = Math.max(1, Number(fld(f, 'slop').value) || 1);
+        await put('shuttle_stock', uid(), { date: today(), type: 'beli_slop', qty: n * SLOP, brand: fld(f, 'brand').value.trim(), price: Number(fld(f, 'price').value) || 0, sessionId: '', notes: `${n} slop` });
+        f.reset(); toast(`+${n * SLOP} biji stok`);
+      },
+      'kas-manual': async f => {
+        const amount = Number(fld(f, 'amount').value) || 0;
+        if (amount <= 0) throw new Error('Jumlah harus lebih dari 0');
+        await put('cashflow', uid(), { date: fld(f, 'date').value, flow: fld(f, 'flow').value, category: fld(f, 'category').value, amount, desc: fld(f, 'desc').value.trim(), ref: '' });
+        f.reset(); toast('Catatan kas disimpan');
+      },
+      'add-member': async f => {
+        const type = fld(f, 'type').value; const name = fld(f, 'name').value.trim();
+        if (!name) throw new Error('Nama wajib diisi');
+        const username = type === 'tetap' ? fld(f, 'username').value.trim().toLowerCase() : '';
+        const pw = type === 'tetap' ? fld(f, 'password').value : '';
+        if (type === 'tetap') {
+          if (!username || pw.length < 6) throw new Error('Username wajib dan password minimal 6 karakter');
+          if (S.c.members.some(m => m.username === username)) throw new Error('Username sudah dipakai');
+        }
+        const id = uid();
+        const authUid = type === 'tetap' ? await createMemberAuth(username, pw, id) : '';
+        await put('members', id, { name, nick: fld(f, 'nick').value.trim(), wa: fld(f, 'wa').value.trim(), type, status: fld(f, 'status').value, username, authUid });
+        f.reset(); toast('Member disimpan');
+      },
+      'reset-pw': async f => {
+        if (!isSuper()) throw new Error('Hanya Super Admin');
+        const pw = fld(f, 'pw').value;
+        if (pw.length < 6) throw new Error('Password minimal 6 karakter');
+        const m = S.c.members.find(x => x.id === f.dataset.id); if (!m) return;
+        const ml = findMemberLogin(m);
+        if (IS_PREVIEW) {
+          if (!ml) throw new Error('Akses login tidak ditemukan');
+          await put('member_logins', ml.id, { pass: pw });
+          f.reset(); return toast('Password diperbarui');
+        }
+        if (!ml?.pass || !m.username) throw new Error('Password akun lama belum tersimpan; reset sekali via Firebase Console');
+        await AM.signInWithEmailAndPassword(SEC_AUTH, memberEmail(m.username), ml.pass);
+        await AM.updatePassword(SEC_AUTH.currentUser, pw);
+        await AM.signOut(SEC_AUTH);
+        await put('member_logins', ml.id, { pass: pw });
+        f.reset(); toast('Password diperbarui');
+      },
+      settings: async f => {
+        if (!isSuper()) throw new Error('Hanya Super Admin');
+        await put('settings', 'club', { monthlyFee: Number(fld(f, 'fee').value) || 0, cockPrice: Number(fld(f, 'cock').value) || 0, bankInfo: fld(f, 'bank').value.trim() });
+        toast('Pengaturan disimpan');
+      },
+      admin: async f => {
+        if (!isSuper()) throw new Error('Hanya Super Admin');
+        const id = fld(f, 'uid').value.trim();
+        if (!id) throw new Error('UID wajib diisi');
+        await put('admins', id, { name: fld(f, 'name').value.trim(), role: fld(f, 'role').value });
+        f.reset(); toast('Admin ditambahkan');
+      },
+      proof: async f => {
+        const file = fld(f, 'img').files[0];
+        if (!file) throw new Error('Pilih gambar dulu');
+        const data = await compress(file);
+        await put(f.dataset.k === 'due' ? 'dues' : 'billings', f.dataset.id, { proof: data, status: 'menunggu_verifikasi' });
+        toast('Bukti terkirim, menunggu verifikasi');
+      }
+    };
+
+    // ===== Perubahan (change) =====
+    const changes = {
+      dp: el => { S.dp = el.value; render(); },
+      df: el => { S.df = el.value; render(); },
+      exp: el => { S.exp = el.value; render(); },
+      pay: async el => {
+        const [status, method] = el.value.split(':');
+        await batch(payOps(el.dataset.k, el.dataset.id, { status, method: method || '' }));
+        toast('Status pembayaran diperbarui');
+      },
+      extra: async el => { await batch(payOps('bill', el.dataset.id, { extra: Math.max(0, Number(el.value) || 0) })); },
+      mstatus: async el => { await put('members', el.dataset.id, { status: el.value }); }
+    };
+
+    // ===== Event delegation =====
+    async function run(fn) {
+      try { await fn(); } catch (e) { toast(friendlyErr(e)); console.error(e); }
+    }
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-act]');
+      if (!el || !actions[el.dataset.act]) return;
+      run(() => actions[el.dataset.act](el));
+    });
+    document.addEventListener('submit', e => {
+      const f = e.target;
+      if (!f.dataset.f || !forms[f.dataset.f]) return;
+      e.preventDefault();
+      run(() => forms[f.dataset.f](f));
+    });
+    document.addEventListener('change', e => {
+      const el = e.target;
+      if (!el.dataset.f || !changes[el.dataset.f]) return;
+      run(() => changes[el.dataset.f](el));
+    });
+
+    // ===== Inisialisasi =====
+    if (!IS_PREVIEW) {
+      AM.onAuthStateChanged(AUTH, async u => {
+        stopWatchers();
+        if (!u) { S.user = null; return render(); }
+        const d = await FM.getDoc(FM.doc(DB, 'admins', u.uid));
+        if (d.exists()) {
+          S.user = { kind: 'admin', uid: u.uid, name: d.data().name || u.email, role: d.data().role };
+          S.view = 'dash'; S.flash = '';
+          COLS.forEach(watch);
+          if (isSuper()) watch('member_logins');
+          return render();
+        }
+        const ml = await FM.getDoc(FM.doc(DB, 'member_logins', u.uid));
+        if (ml.exists()) {
+          const L = ml.data();
+          S.user = { kind: 'member', memberId: L.memberId, name: L.username || u.email };
+          S.view = 'home'; S.flash = '';
+          COLS.filter(c => c !== 'admins').forEach(watch);
+          return render();
+        }
+        S.flash = 'Akun ini belum terdaftar.';
+        await AM.signOut(AUTH);
+      });
+    }
+
+    // Self-check ringan (mode preview)
+        if (IS_PREVIEW) {
+          console.assert(rp(100000) === 'Rp100.000', 'Format rupiah');
+          console.assert(rp(-86000) === '-Rp86.000', 'Format rupiah negatif');
+          console.assert(billTotal({ cocks: 4, price: 4000, extra: 0 }) === 16000, 'Hitung tagihan bola');
+        }
+
+        // PWA: service worker dibuat dinamis dari Blob
+        if ('serviceWorker' in navigator) {
+          try {
+            const swUrl = URL.createObjectURL(new Blob(['self.addEventListener("fetch",()=>{});'], { type: 'text/javascript' }));
+            navigator.serviceWorker.register(swUrl).catch(() => { });
+          } catch (e) { /* PWA opsional */ }
+        }
+
+        render();
+  </script>
+</body>
+
+</html>
